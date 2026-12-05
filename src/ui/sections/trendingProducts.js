@@ -131,6 +131,7 @@ export function initTrendingProductsSection({ onOpenProductModal, onAddToCart } 
   async function loadTrendingProducts({ showSkeletons = false } = {}) {
     if (isLoading) return;
     isLoading = true;
+    carouselRoot.classList.add('is-loading');
 
     clearFeedback();
     trackEl.removeAttribute('hidden');
@@ -189,6 +190,7 @@ export function initTrendingProductsSection({ onOpenProductModal, onAddToCart } 
       carousel.refresh({ resetScroll: true });
     } finally {
       isLoading = false;
+      carouselRoot.classList.remove('is-loading');
     }
   }
 

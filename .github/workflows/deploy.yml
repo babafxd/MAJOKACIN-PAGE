@@ -24,6 +24,12 @@ jobs:
 
       - name: 4. Compilar proyecto Vite
         run: npm run build
+        env:
+          VITE_MIMO_ENABLED: 'false'
+          VITE_CATALOG_API_URL: https://erpdubu.tech
+          VITE_CATALOG_COMPANY: MAJOKACIN
+          VITE_CATALOG_ORIGIN: https://majokacin.com
+          VITE_CATALOG_TOKEN: ${{ secrets.VITE_CATALOG_TOKEN }}
 
       - name: 5. Desplegar carpeta dist al VPS vía SSH
         uses: easingthemes/ssh-deploy@v5.0.3

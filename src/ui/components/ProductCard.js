@@ -6,9 +6,12 @@
 const CARD_IMAGE_SIZES =
   '(max-width: 639px) 46vw, (max-width: 1023px) 31vw, (max-width: 1279px) 23vw, 16vw';
 
+const FALLBACK_IMAGE = '/src/image/logo-majokacin-cabecera.png';
+
 export function createProductCardElement(product, { index = 0, total = 6 } = {}) {
   const article = document.createElement('article');
-  article.className = 'product-card product-card--trending';
+  article.className = 'product-card product-card--trending product-card--enter';
+  article.style.setProperty('--enter-delay', `${index * 60}ms`);
   article.setAttribute('role', 'group');
   article.setAttribute('aria-roledescription', 'slide');
   article.setAttribute('aria-label', `${index + 1} de ${total}: ${product.name}`);
@@ -26,19 +29,48 @@ export function createProductCardElement(product, { index = 0, total = 6 } = {})
     visual.appendChild(badge);
   }
 
+  // Loader visible mientras la imagen se descarga (lazy load nativo)
+  visual.classList.add('is-loading');
+  const loader = document.createElement('span');
+  loader.className = 'product-img-loader';
+  loader.setAttribute('aria-hidden', 'true');
+  visual.appendChild(loader);
+
   const img = document.createElement('img');
   img.className = 'product-img';
-  img.src = product.images.md;
-  if (product.images.srcSet) {
-    img.srcset = product.images.srcSet;
-    img.sizes = CARD_IMAGE_SIZES;
-  }
   img.width = product.images.width;
   img.height = product.images.height;
   img.alt = product.name;
   img.loading = 'lazy';
   img.decoding = 'async';
+
+  const markLoaded = () => {
+    visual.classList.remove('is-loading');
+    visual.classList.add('is-loaded');
+  };
+  img.addEventListener('load', markLoaded, { once: true });
+  img.addEventListener('error', () => {
+    if (img.dataset.fallbackApplied) {
+      markLoaded();
+      return;
+    }
+    img.dataset.fallbackApplied = 'true';
+    img.removeAttribute('srcset');
+    img.src = FALLBACK_IMAGE;
+    visual.classList.add('is-fallback');
+  });
+
+  if (product.images.srcSet) {
+    img.sizes = CARD_IMAGE_SIZES;
+    img.srcset = product.images.srcSet;
+  }
+  img.src = product.images.md;
   visual.appendChild(img);
+
+  // Imagen ya en caché: no mostrar el loader
+  if (img.complete && img.naturalWidth > 0) {
+    markLoaded();
+  }
 
   const quickViewBtn = document.createElement('button');
   quickViewBtn.type = 'button';

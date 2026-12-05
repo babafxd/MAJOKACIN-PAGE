@@ -180,7 +180,7 @@
           </div>
         </div>
 
-        <div class="trending-carousel" id="trendingCarousel" role="region" aria-roledescription="carousel" aria-label="Productos en tendencia">
+        <div class="trending-carousel is-loading" id="trendingCarousel" role="region" aria-roledescription="carousel" aria-label="Productos en tendencia">
           <div class="trending-controls">
             <button type="button" class="carousel-arrow carousel-arrow--prev" id="trendingPrevBtn" data-direction="previous" aria-label="Productos anteriores" disabled>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -204,6 +204,10 @@
             <div class="product-card product-card--trending product-card--skeleton" aria-hidden="true"><div class="product-visual skeleton-shimmer"></div><div class="product-content"><span class="skeleton-line skeleton-line--sm skeleton-shimmer"></span><span class="skeleton-line skeleton-line--title skeleton-shimmer"></span><span class="skeleton-line skeleton-line--title-short skeleton-shimmer"></span><div class="product-footer"><span class="skeleton-line skeleton-line--price skeleton-shimmer"></span><span class="skeleton-btn skeleton-shimmer"></span></div></div></div>
           </div>
 
+          <p class="trending-loading-hint" id="trendingLoadingHint" aria-hidden="true">
+            <span class="trending-loading-spinner"></span>
+            <span>Cargando productos en tendencia…</span>
+          </p>
           <div id="trendingFeedback" class="trending-feedback" hidden></div>
           <p id="trendingCarouselStatus" class="sr-only" role="status" aria-live="polite"></p>
         </div>
