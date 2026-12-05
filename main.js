@@ -1,4 +1,15 @@
 import './style.css';
+import { formatCurrency } from './src/services/catalog/catalog.mapper.js';
+import { initTrendingProductsSection } from './src/ui/sections/trendingProducts.js';
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 // Flag de configuración: 'true' para activar Mimo (Three.js), 'false' para máxima velocidad
 const MIMO_ENABLED = import.meta.env.VITE_MIMO_ENABLED === 'true';
@@ -21,35 +32,7 @@ async function initApp() {
     if (visual) visual.style.display = 'none';
   }
 
-  // 2. Filtro interactivo de categorías de productos
-  const filterButtons = document.querySelectorAll('.filter-pill');
-  const productCards = document.querySelectorAll('.product-card');
-
-  filterButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const filter = btn.getAttribute('data-filter');
-
-      // Actualizar estado visual de los botones de filtro
-      filterButtons.forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-selected', 'false');
-      });
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected', 'true');
-
-      // Filtrar tarjetas con animación suave
-      productCards.forEach(card => {
-        const category = card.getAttribute('data-category');
-        if (filter === 'all' || category === filter) {
-          card.classList.remove('hidden');
-        } else {
-          card.classList.add('hidden');
-        }
-      });
-    });
-  });
-
-  // 3. Sistema Completo de Carrito y Bolsa de Compras con Persistencia
+  // 2. Sistema Completo de Carrito y Bolsa de Compras con Persistencia
   const CART_STORAGE_KEY = 'majokacin_cart_items_v1';
   let cart = [];
 
@@ -124,13 +107,20 @@ async function initApp() {
   }
 
   function addItemToCart(itemData, qty = 1) {
-    const existingIndex = cart.findIndex(i => i.name === itemData.name);
+    const safePrice = Number.isFinite(Number(itemData.price)) ? Number(itemData.price) : 0;
+    const existingIndex = cart.findIndex(i =>
+      (itemData.id && i.id === itemData.id) || (!itemData.id && i.name === itemData.name)
+    );
     if (existingIndex > -1) {
       cart[existingIndex].qty += qty;
+      cart[existingIndex].price = safePrice;
+      if (itemData.image) cart[existingIndex].image = itemData.image;
     } else {
       cart.push({
+        id: itemData.id || null,
+        sku: itemData.sku || '',
         name: itemData.name,
-        price: itemData.price,
+        price: safePrice,
         image: itemData.image || '',
         category: itemData.category || '',
         qty: qty
@@ -192,14 +182,17 @@ async function initApp() {
         cartItemsList.innerHTML = '';
 
         cart.forEach((item, index) => {
+          const unitPrice = Number(item.price) || 0;
+          const safeName = escapeHtml(item.name);
+          const safeImg = escapeHtml(item.image || '/src/image/logo-majokacin-cabecera.png');
           const itemEl = document.createElement('div');
           itemEl.className = 'cart-item';
           itemEl.innerHTML = `
-            <img src="${item.image || 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=300&q=80'}" alt="${item.name}" class="cart-item-img" loading="lazy" />
+            <img src="${safeImg}" alt="${safeName}" class="cart-item-img" loading="lazy" />
             <div class="cart-item-details">
               <div class="cart-item-header">
-                <h4 class="cart-item-name">${item.name}</h4>
-                <button type="button" class="btn-remove-item" data-index="${index}" aria-label="Eliminar ${item.name} de la bolsa">
+                <h4 class="cart-item-name">${safeName}</h4>
+                <button type="button" class="btn-remove-item" data-index="${index}" aria-label="Eliminar ${safeName} de la bolsa">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="3 6 5 6 21 6"></polyline>
                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -207,17 +200,17 @@ async function initApp() {
                 </button>
               </div>
               <div class="cart-item-pricing">
-                <span class="cart-item-unit-price">S/ ${item.price.toFixed(2)} c/u</span>
+                <span class="cart-item-unit-price">S/ ${unitPrice.toFixed(2)} c/u</span>
               </div>
               <div class="cart-item-footer">
-                <div class="cart-qty-stepper" aria-label="Selector de cantidad para ${item.name}">
+                <div class="cart-qty-stepper" aria-label="Selector de cantidad para ${safeName}">
                   <button type="button" class="btn-cart-qty btn-cart-minus" data-index="${index}" aria-label="Restar una unidad">−</button>
                   <span class="cart-qty-value">${item.qty}</span>
                   <button type="button" class="btn-cart-qty btn-cart-plus" data-index="${index}" aria-label="Sumar una unidad">+</button>
                 </div>
                 <div class="cart-item-subtotal">
                   <span class="cart-subtotal-label">Subtotal:</span>
-                  <span class="cart-subtotal-val">S/ ${(item.price * item.qty).toFixed(2)}</span>
+                  <span class="cart-subtotal-val">S/ ${(unitPrice * item.qty).toFixed(2)}</span>
                 </div>
               </div>
             </div>
@@ -335,22 +328,7 @@ async function initApp() {
   // Inicializar badges desde datos guardados
   updateCartBadges();
 
-  // Botón directo "Añadir a la bolsa" en las tarjetas
-  const addCartButtons = document.querySelectorAll('.btn-add-cart');
-  addCartButtons.forEach(button => {
-    button.addEventListener('click', e => {
-      e.stopPropagation();
-      const card = button.closest('.product-card');
-      const name = button.getAttribute('data-name') || card?.getAttribute('data-name') || 'Producto';
-      const price = parseFloat(button.getAttribute('data-price') || card?.getAttribute('data-price') || '34.00');
-      const image = card?.querySelector('.product-img')?.src || '';
-      const category = card?.getAttribute('data-category-label') || '';
-
-      addItemToCart({ name, price, image, category }, 1);
-    });
-  });
-
-  // 4. Modal de Detalle de Producto con Galería de Imágenes
+  // 3. Modal de Detalle de Producto conectado al modelo de dominio del Catálogo
   const productModal = document.getElementById('productModal');
   const btnCloseProductModal = document.getElementById('btnCloseProductModal');
   const productModalBackdrop = document.getElementById('productModalBackdrop');
@@ -364,8 +342,12 @@ async function initApp() {
   const modalProductOriginalPrice = document.getElementById('modalProductOriginalPrice');
   const modalProductDiscount = document.getElementById('modalProductDiscount');
   const modalProductDesc = document.getElementById('modalProductDesc');
+  const modalAccordion = document.getElementById('modalAccordion');
+  const modalHighlightsItem = document.getElementById('modalHighlightsItem');
+  const modalIdealForItem = document.getElementById('modalIdealForItem');
   const modalProductUsage = document.getElementById('modalProductUsage');
   const modalProductSkinType = document.getElementById('modalProductSkinType');
+  const modalSizeGroup = document.getElementById('modalSizeGroup');
   const modalSizePills = document.getElementById('modalSizePills');
   const modalQtyDisplay = document.getElementById('modalQtyDisplay');
   const btnQtyMinus = document.getElementById('btnQtyMinus');
@@ -375,112 +357,139 @@ async function initApp() {
 
   let currentModalProduct = null;
   let currentQty = 1;
-  let currentUnitPrice = 34.00;
+  let currentUnitPrice = 0;
+  let currentCurrencySymbol = 'S/';
 
   function updateModalTotalPrice() {
-    const total = (currentUnitPrice * currentQty).toFixed(2);
-    if (modalAddPrice) modalAddPrice.textContent = `S/ ${total}`;
+    if (modalAddPrice) {
+      modalAddPrice.textContent = formatCurrency(currentUnitPrice * currentQty, currentCurrencySymbol);
+    }
   }
 
-  function openProductModal(card) {
-    if (!productModal || !card) return;
+  function openProductModal(product) {
+    if (!productModal || !product) return;
 
-    currentModalProduct = {
-      name: card.getAttribute('data-name') || '',
-      category: card.getAttribute('data-category-label') || '',
-      price: parseFloat(card.getAttribute('data-price') || '34.00'),
-      originalPrice: parseFloat(card.getAttribute('data-original-price') || '45.00'),
-      rating: card.getAttribute('data-rating') || '',
-      badge: card.getAttribute('data-badge') || '',
-      images: (card.getAttribute('data-images') || '').split('|'),
-      desc: card.getAttribute('data-desc') || '',
-      usage: card.getAttribute('data-usage') || '',
-      skintype: card.getAttribute('data-skintype') || '',
-      sizes: (card.getAttribute('data-sizes') || '').split('|')
-    };
-
+    currentModalProduct = product;
     currentQty = 1;
-    currentUnitPrice = currentModalProduct.price;
+    currentUnitPrice = Number.isFinite(Number(product.price)) ? Number(product.price) : 0;
+    currentCurrencySymbol = product.pricing?.currencySymbol || 'S/';
+
     if (modalQtyDisplay) modalQtyDisplay.textContent = currentQty;
 
-    // Llenar información textual
-    if (modalProductName) modalProductName.textContent = currentModalProduct.name;
-    if (modalProductCategory) modalProductCategory.textContent = currentModalProduct.category;
-    if (modalProductRating) modalProductRating.textContent = currentModalProduct.rating;
-    if (modalProductBadge) modalProductBadge.textContent = currentModalProduct.badge;
-    if (modalProductPrice) modalProductPrice.textContent = `S/ ${currentModalProduct.price.toFixed(2)}`;
-    if (modalProductOriginalPrice) modalProductOriginalPrice.textContent = `S/ ${currentModalProduct.originalPrice.toFixed(2)}`;
+    if (modalProductName) modalProductName.textContent = product.name;
+    if (modalProductCategory) modalProductCategory.textContent = product.categoryLabel || 'General';
 
-    // Calcular descuento porcentual
-    if (modalProductDiscount && currentModalProduct.originalPrice > currentModalProduct.price) {
-      const discount = Math.round(((currentModalProduct.originalPrice - currentModalProduct.price) / currentModalProduct.originalPrice) * 100);
-      modalProductDiscount.textContent = `-${discount}%`;
-      modalProductDiscount.style.display = 'inline-block';
-    } else if (modalProductDiscount) {
-      modalProductDiscount.style.display = 'none';
+    if (modalProductBadge) {
+      if (product.brand) {
+        modalProductBadge.textContent = product.brand;
+        modalProductBadge.style.display = 'inline-block';
+      } else {
+        modalProductBadge.style.display = 'none';
+      }
     }
 
-    if (modalProductDesc) modalProductDesc.textContent = currentModalProduct.desc;
-    if (modalProductUsage) modalProductUsage.textContent = currentModalProduct.usage;
-    if (modalProductSkinType) modalProductSkinType.textContent = currentModalProduct.skintype;
+    if (modalProductRating) {
+      if (product.sku) {
+        modalProductRating.textContent = `Cód: ${product.sku}`;
+        modalProductRating.style.display = 'inline';
+      } else {
+        modalProductRating.style.display = 'none';
+      }
+    }
 
-    // Llenar galería de imágenes
-    const images = currentModalProduct.images;
-    if (images.length > 0 && modalMainImg) {
-      modalMainImg.src = images[0];
+    if (modalProductPrice) {
+      modalProductPrice.textContent = product.formattedPrice || formatCurrency(currentUnitPrice, currentCurrencySymbol);
+    }
+
+    // Ocultar precio tachado y descuento mientras se opera con precioUnitario único
+    if (modalProductOriginalPrice) modalProductOriginalPrice.style.display = 'none';
+    if (modalProductDiscount) modalProductDiscount.style.display = 'none';
+
+    if (modalProductDesc) {
+      modalProductDesc.textContent = product.description || '';
+    }
+
+    const hasNotes = Boolean(product.notes);
+    const hasIdealFor = Boolean(product.idealFor);
+
+    if (modalHighlightsItem && modalProductUsage) {
+      if (hasNotes) {
+        modalProductUsage.textContent = product.notes;
+        modalHighlightsItem.removeAttribute('hidden');
+      } else {
+        modalHighlightsItem.setAttribute('hidden', '');
+      }
+    }
+
+    if (modalIdealForItem && modalProductSkinType) {
+      if (hasIdealFor) {
+        modalProductSkinType.textContent = product.idealFor;
+        modalIdealForItem.removeAttribute('hidden');
+      } else {
+        modalIdealForItem.setAttribute('hidden', '');
+      }
+    }
+
+    if (modalAccordion) {
+      if (hasNotes || hasIdealFor) {
+        modalAccordion.removeAttribute('hidden');
+      } else {
+        modalAccordion.setAttribute('hidden', '');
+      }
+    }
+
+    // Galería de alta resolución (usa variante lg 1080w)
+    const galleryImages = Array.isArray(product.images?.gallery) && product.images.gallery.length > 0
+      ? product.images.gallery
+      : [product.images?.lg || product.images?.md || ''].filter(Boolean);
+
+    if (modalMainImg && galleryImages[0]) {
+      modalMainImg.src = galleryImages[0];
+      modalMainImg.alt = product.name;
     }
 
     if (modalThumbsRow) {
       modalThumbsRow.innerHTML = '';
-      images.forEach((imgUrl, index) => {
-        const thumbBtn = document.createElement('button');
-        thumbBtn.type = 'button';
-        thumbBtn.className = `modal-thumb-btn ${index === 0 ? 'active' : ''}`;
-        thumbBtn.setAttribute('aria-label', `Ver imagen ${index + 1}`);
+      if (galleryImages.length > 1) {
+        modalThumbsRow.style.display = 'flex';
+        galleryImages.forEach((imgUrl, index) => {
+          const thumbBtn = document.createElement('button');
+          thumbBtn.type = 'button';
+          thumbBtn.className = `modal-thumb-btn ${index === 0 ? 'active' : ''}`;
+          thumbBtn.setAttribute('aria-label', `Ver imagen ${index + 1}`);
 
-        const thumbImg = document.createElement('img');
-        thumbImg.src = imgUrl;
-        thumbImg.alt = `${currentModalProduct.name} vista ${index + 1}`;
-        thumbBtn.appendChild(thumbImg);
+          const thumbImg = document.createElement('img');
+          thumbImg.src = imgUrl;
+          thumbImg.alt = `${product.name} vista ${index + 1}`;
+          thumbBtn.appendChild(thumbImg);
 
-        thumbBtn.addEventListener('click', () => {
-          modalThumbsRow.querySelectorAll('.modal-thumb-btn').forEach(b => b.classList.remove('active'));
-          thumbBtn.classList.add('active');
-          if (modalMainImg) {
-            modalMainImg.style.opacity = '0.5';
-            setTimeout(() => {
-              modalMainImg.src = imgUrl;
-              modalMainImg.style.opacity = '1';
-            }, 120);
-          }
+          thumbBtn.addEventListener('click', () => {
+            modalThumbsRow.querySelectorAll('.modal-thumb-btn').forEach(b => b.classList.remove('active'));
+            thumbBtn.classList.add('active');
+            if (modalMainImg) {
+              modalMainImg.style.opacity = '0.5';
+              setTimeout(() => {
+                modalMainImg.src = imgUrl;
+                modalMainImg.style.opacity = '1';
+              }, 120);
+            }
+          });
+
+          modalThumbsRow.appendChild(thumbBtn);
         });
-
-        modalThumbsRow.appendChild(thumbBtn);
-      });
+      } else {
+        modalThumbsRow.style.display = 'none';
+      }
     }
 
-    // Llenar selector de presentaciones/tamaños
-    if (modalSizePills) {
+    // Ocultar selector de variantes cuando el producto tiene unidad estándar única
+    if (modalSizeGroup && modalSizePills) {
       modalSizePills.innerHTML = '';
-      currentModalProduct.sizes.forEach((sizeText, i) => {
-        if (!sizeText) return;
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = `size-pill ${i === 0 ? 'active' : ''}`;
-        pill.textContent = sizeText;
-
-        pill.addEventListener('click', () => {
-          modalSizePills.querySelectorAll('.size-pill').forEach(p => p.classList.remove('active'));
-          pill.classList.add('active');
-        });
-
-        modalSizePills.appendChild(pill);
-      });
+      modalSizeGroup.style.display = 'none';
     }
 
     updateModalTotalPrice();
 
-    // Mostrar modal
     productModal.removeAttribute('hidden');
     document.body.style.overflow = 'hidden';
   }
@@ -491,7 +500,6 @@ async function initApp() {
     document.body.style.overflow = '';
   }
 
-  // Eventos de stepper de cantidad
   if (btnQtyMinus) {
     btnQtyMinus.addEventListener('click', () => {
       if (currentQty > 1) {
@@ -512,40 +520,29 @@ async function initApp() {
     });
   }
 
-  // Botón "Añadir a la bolsa" dentro del modal
   if (btnModalAddBag) {
     btnModalAddBag.addEventListener('click', () => {
       if (!currentModalProduct) return;
-      const mainImg = currentModalProduct.images && currentModalProduct.images.length > 0
-        ? currentModalProduct.images[0]
-        : '';
       addItemToCart({
+        id: currentModalProduct.id,
+        sku: currentModalProduct.sku,
         name: currentModalProduct.name,
         price: currentModalProduct.price,
-        image: mainImg,
-        category: currentModalProduct.category
+        image: currentModalProduct.images?.sm || currentModalProduct.images?.md || '',
+        category: currentModalProduct.brand || currentModalProduct.categoryLabel
       }, currentQty);
       closeProductModal();
     });
   }
 
-  // Asignar clic en cada tarjeta de producto para abrir modal
-  productCards.forEach(card => {
-    card.addEventListener('click', () => {
-      openProductModal(card);
-    });
-
-    const quickViewBtn = card.querySelector('.btn-quick-view');
-    if (quickViewBtn) {
-      quickViewBtn.addEventListener('click', e => {
-        e.stopPropagation();
-        openProductModal(card);
-      });
-    }
-  });
-
   if (btnCloseProductModal) btnCloseProductModal.addEventListener('click', closeProductModal);
   if (productModalBackdrop) productModalBackdrop.addEventListener('click', closeProductModal);
+
+  // 4. Inicializar sección asíncrona "Productos en Tendencia" consumiendo los primeros 6 productos del ERP
+  initTrendingProductsSection({
+    onOpenProductModal: openProductModal,
+    onAddToCart: addItemToCart
+  });
 
   // 5. Modal de Novedades (Videos & Tips)
   const videoModal = document.getElementById('videoModal');
@@ -834,7 +831,7 @@ async function initApp() {
   // 8. Transiciones de Entrada Relajantes (Scroll Reveal)
   const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const revealElements = document.querySelectorAll(
-    '.section-header, .novedades-intro, .product-card, .catalogo-card, .video-card, .channel-item, .contact-info, .relax-zen-divider'
+    '.section-header, .novedades-intro, .trending-carousel, .catalogo-card, .video-card, .channel-item, .contact-info, .relax-zen-divider'
   );
 
   if (!isReducedMotion && 'IntersectionObserver' in window) {

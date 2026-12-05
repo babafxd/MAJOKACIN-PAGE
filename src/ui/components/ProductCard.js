@@ -1,0 +1,106 @@
+/**
+ * Componente de tarjeta de producto para la fila de "Productos en Tendencia".
+ * Construye nodos DOM seguros (sin interpolación HTML sin escapar) y aprovecha srcset WebP.
+ */
+
+const CARD_IMAGE_SIZES =
+  '(max-width: 639px) 46vw, (max-width: 1023px) 31vw, (max-width: 1279px) 23vw, 16vw';
+
+export function createProductCardElement(product, { index = 0, total = 6 } = {}) {
+  const article = document.createElement('article');
+  article.className = 'product-card product-card--trending';
+  article.setAttribute('role', 'group');
+  article.setAttribute('aria-roledescription', 'slide');
+  article.setAttribute('aria-label', `${index + 1} de ${total}: ${product.name}`);
+  article.dataset.productId = product.id;
+  article.dataset.category = product.categorySlug;
+
+  // Bloque visual (imagen cuadrada + marca + vista rápida)
+  const visual = document.createElement('div');
+  visual.className = 'product-visual';
+
+  if (product.brand) {
+    const badge = document.createElement('span');
+    badge.className = 'product-badge';
+    badge.textContent = product.brand;
+    visual.appendChild(badge);
+  }
+
+  const img = document.createElement('img');
+  img.className = 'product-img';
+  img.src = product.images.md;
+  if (product.images.srcSet) {
+    img.srcset = product.images.srcSet;
+    img.sizes = CARD_IMAGE_SIZES;
+  }
+  img.width = product.images.width;
+  img.height = product.images.height;
+  img.alt = product.name;
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  visual.appendChild(img);
+
+  const quickViewBtn = document.createElement('button');
+  quickViewBtn.type = 'button';
+  quickViewBtn.className = 'btn-quick-view';
+  quickViewBtn.dataset.action = 'quick-view';
+  quickViewBtn.setAttribute('aria-label', `Ver detalles de ${product.name}`);
+  const quickViewSpan = document.createElement('span');
+  quickViewSpan.textContent = '🔍 Ver detalles';
+  quickViewBtn.appendChild(quickViewSpan);
+  visual.appendChild(quickViewBtn);
+
+  // Contenido textual y pie de compra
+  const content = document.createElement('div');
+  content.className = 'product-content';
+
+  const meta = document.createElement('div');
+  meta.className = 'product-meta';
+
+  const categoryEl = document.createElement('span');
+  categoryEl.className = 'product-category';
+  categoryEl.textContent = product.categoryLabel || product.rawCategory || 'General';
+  meta.appendChild(categoryEl);
+
+  content.appendChild(meta);
+
+  const titleEl = document.createElement('h3');
+  titleEl.className = 'product-name';
+  titleEl.title = product.name;
+  titleEl.textContent = product.name;
+  content.appendChild(titleEl);
+
+  if (product.shortSummary) {
+    const descEl = document.createElement('p');
+    descEl.className = 'product-benefits';
+    descEl.textContent = product.shortSummary;
+    content.appendChild(descEl);
+  }
+
+  const footer = document.createElement('div');
+  footer.className = 'product-footer';
+
+  const priceWrap = document.createElement('div');
+  priceWrap.className = 'product-price-group';
+
+  const priceEl = document.createElement('span');
+  priceEl.className = 'product-price';
+  priceEl.textContent = product.formattedPrice;
+  priceWrap.appendChild(priceEl);
+  footer.appendChild(priceWrap);
+
+  const addBtn = document.createElement('button');
+  addBtn.type = 'button';
+  addBtn.className = 'btn-add-cart';
+  addBtn.dataset.action = 'add-cart';
+  addBtn.setAttribute('aria-label', `Añadir ${product.name} a la bolsa`);
+  addBtn.textContent = 'Añadir a la bolsa';
+  footer.appendChild(addBtn);
+
+  content.appendChild(footer);
+
+  article.appendChild(visual);
+  article.appendChild(content);
+
+  return article;
+}

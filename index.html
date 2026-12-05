@@ -42,9 +42,10 @@
       }
     </script>
 
-    <!-- Google Fonts Preconnect & Load -->
+    <!-- Google Fonts & CDN Preconnect -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.erpdubu.tech" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
 
     <link rel="stylesheet" href="./style.css" />
@@ -162,7 +163,7 @@
 
     <!-- SECCIÓN PRODUCTOS EN TENDENCIA -->
     <section class="section-products" id="productos">
-      <div class="container">
+      <div class="container container--trending">
         <div class="section-header text-center">
           <span class="section-eyebrow">Selección Exclusiva</span>
           <h2 class="section-title">Productos en Tendencia</h2>
@@ -179,234 +180,32 @@
           </div>
         </div>
 
-        <div class="products-grid" id="productsGrid">
-          <!-- Producto 1 -->
-          <article class="product-card" data-category="facial" data-id="1"
-            data-name="Sérum Iluminador Rosa Salvaje"
-            data-category-label="Cuidado Facial"
-            data-price="34.00"
-            data-original-price="45.00"
-            data-rating="★ 4.9 (184 reseñas)"
-            data-badge="Más Vendido"
-            data-images="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=900&q=80|https://images.unsplash.com/photo-1608248597359-54378f8d9fa3?auto=format&fit=crop&w=900&q=80|https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=900&q=80"
-            data-desc="Elixir botánico ultraligero formulado con Vitamina C esterificada al 12%, hidrolato puro de rosas silvestres y tres pesos moleculares de ácido hialurónico. Penetra profundamente para unificar el tono cutáneo, difuminar manchas y aportar una luminosidad radiante y duradera sin obstruir los poros."
-            data-usage="Aplica de 3 a 4 gotas sobre la piel limpia de rostro, cuello y escote por la mañana y noche. Masajea suavemente con movimientos circulares ascendentes antes de tu crema hidratante."
-            data-skintype="Ideal para todo tipo de piel, especialmente pieles apagadas, con tono irregular o primeras líneas de expresión."
-            data-sizes="30 ml (Frasco estándar)|50 ml (Formato ahorro)">
-            <div class="product-visual">
-              <span class="product-badge">Más Vendido</span>
-              <img src="https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=800&q=80" alt="Sérum Iluminador Rosa Salvaje" class="product-img" loading="lazy" />
-              <button type="button" class="btn-quick-view" aria-label="Ver detalles de Sérum Iluminador">
-                <span>🔍 Ver Detalles</span>
-              </button>
-            </div>
-            <div class="product-content">
-              <div class="product-meta">
-                <span class="product-category">Cuidado Facial</span>
-                <span class="product-rating">★ 4.9 (184)</span>
-              </div>
-              <h3 class="product-name">Sérum Iluminador Rosa Salvaje</h3>
-              <p class="product-benefits">
-                <strong>Resumen de beneficios:</strong> Vitamina C activa, extracto de rosas y ácido hialurónico triple. Unifica el tono, desvanece manchas e ilumina la piel desde la primera aplicación.
-              </p>
-              <div class="product-footer">
-                <span class="product-price">S/ 34.00</span>
-                <button type="button" class="btn-add-cart" data-name="Sérum Iluminador Rosa Salvaje" data-price="34.00">
-                  Añadir a la bolsa
-                </button>
-              </div>
-            </div>
-          </article>
+        <div class="trending-carousel" id="trendingCarousel" role="region" aria-roledescription="carousel" aria-label="Productos en tendencia">
+          <div class="trending-controls">
+            <button type="button" class="carousel-arrow carousel-arrow--prev" id="trendingPrevBtn" data-direction="previous" aria-label="Productos anteriores" disabled>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button type="button" class="carousel-arrow carousel-arrow--next" id="trendingNextBtn" data-direction="next" aria-label="Siguientes productos" disabled>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
 
-          <!-- Producto 2 -->
-          <article class="product-card" data-category="facial" data-id="2"
-            data-name="Crema Cerámica Regeneradora Noche"
-            data-category-label="Cuidado Facial"
-            data-price="42.00"
-            data-original-price="56.00"
-            data-rating="★ 5.0 (142 reseñas)"
-            data-badge="Favorito del Equipo"
-            data-images="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=900&q=80|https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=900&q=80|https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=900&q=80"
-            data-desc="Tratamiento nocturno con complejo de 5 fitoceramidas, péptidos botánicos de arroz y manteca pura de karité virgen. Sella la hidratación durante las 8 horas de sueño, relajando la musculatura facial y devolviendo la turgencia y elasticidad a la piel al despertar."
-            data-usage="Toma una pequeña cantidad con la espátula cerámica y caliéntala entre las yemas de tus dedos. Aplica con suaves presiones envolventes sobre rostro y cuello como último paso de tu rutina de noche."
-            data-skintype="Piel normal a seca, madura o con barrera cutánea comprometida."
-            data-sizes="50 ml (Tarro de cristal)|100 ml (Edición estudio)">
-            <div class="product-visual">
-              <span class="product-badge">Favorito del Equipo</span>
-              <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=80" alt="Crema Cerámica Regeneradora Noche" class="product-img" loading="lazy" />
-              <button type="button" class="btn-quick-view" aria-label="Ver detalles de Crema Cerámica Regeneradora">
-                <span>🔍 Ver Detalles</span>
-              </button>
-            </div>
-            <div class="product-content">
-              <div class="product-meta">
-                <span class="product-category">Cuidado Facial</span>
-                <span class="product-rating">★ 5.0 (142)</span>
-              </div>
-              <h3 class="product-name">Crema Cerámica Regeneradora Noche</h3>
-              <p class="product-benefits">
-                <strong>Resumen de beneficios:</strong> Fitoceramidas y péptidos botánicos. Restaura la barrera de hidratación, relaja las líneas de expresión y despierta con una piel visiblemente descansada.
-              </p>
-              <div class="product-footer">
-                <span class="product-price">S/ 42.00</span>
-                <button type="button" class="btn-add-cart" data-name="Crema Cerámica Regeneradora Noche" data-price="42.00">
-                  Añadir a la bolsa
-                </button>
-              </div>
-            </div>
-          </article>
+          <div class="trending-track" id="productsTrack" tabindex="0" role="group" aria-label="Primeros 6 productos en tendencia" aria-busy="true">
+            <!-- Skeletons iniciales en una sola fila para carga fluida sin saltos de layout -->
+            <div class="product-card product-card--trending product-card--skeleton" aria-hidden="true"><div class="product-visual skeleton-shimmer"></div><div class="product-content"><span class="skeleton-line skeleton-line--sm skeleton-shimmer"></span><span class="skeleton-line skeleton-line--title skeleton-shimmer"></span><span class="skeleton-line skeleton-line--title-short skeleton-shimmer"></span><div class="product-footer"><span class="skeleton-line skeleton-line--price skeleton-shimmer"></span><span class="skeleton-btn skeleton-shimmer"></span></div></div></div>
+            <div class="product-card product-card--trending product-card--skeleton" aria-hidden="true"><div class="product-visual skeleton-shimmer"></div><div class="product-content"><span class="skeleton-line skeleton-line--sm skeleton-shimmer"></span><span class="skeleton-line skeleton-line--title skeleton-shimmer"></span><span class="skeleton-line skeleton-line--title-short skeleton-shimmer"></span><div class="product-footer"><span class="skeleton-line skeleton-line--price skeleton-shimmer"></span><span class="skeleton-btn skeleton-shimmer"></span></div></div></div>
+            <div class="product-card product-card--trending product-card--skeleton" aria-hidden="true"><div class="product-visual skeleton-shimmer"></div><div class="product-content"><span class="skeleton-line skeleton-line--sm skeleton-shimmer"></span><span class="skeleton-line skeleton-line--title skeleton-shimmer"></span><span class="skeleton-line skeleton-line--title-short skeleton-shimmer"></span><div class="product-footer"><span class="skeleton-line skeleton-line--price skeleton-shimmer"></span><span class="skeleton-btn skeleton-shimmer"></span></div></div></div>
+            <div class="product-card product-card--trending product-card--skeleton" aria-hidden="true"><div class="product-visual skeleton-shimmer"></div><div class="product-content"><span class="skeleton-line skeleton-line--sm skeleton-shimmer"></span><span class="skeleton-line skeleton-line--title skeleton-shimmer"></span><span class="skeleton-line skeleton-line--title-short skeleton-shimmer"></span><div class="product-footer"><span class="skeleton-line skeleton-line--price skeleton-shimmer"></span><span class="skeleton-btn skeleton-shimmer"></span></div></div></div>
+            <div class="product-card product-card--trending product-card--skeleton" aria-hidden="true"><div class="product-visual skeleton-shimmer"></div><div class="product-content"><span class="skeleton-line skeleton-line--sm skeleton-shimmer"></span><span class="skeleton-line skeleton-line--title skeleton-shimmer"></span><span class="skeleton-line skeleton-line--title-short skeleton-shimmer"></span><div class="product-footer"><span class="skeleton-line skeleton-line--price skeleton-shimmer"></span><span class="skeleton-btn skeleton-shimmer"></span></div></div></div>
+            <div class="product-card product-card--trending product-card--skeleton" aria-hidden="true"><div class="product-visual skeleton-shimmer"></div><div class="product-content"><span class="skeleton-line skeleton-line--sm skeleton-shimmer"></span><span class="skeleton-line skeleton-line--title skeleton-shimmer"></span><span class="skeleton-line skeleton-line--title-short skeleton-shimmer"></span><div class="product-footer"><span class="skeleton-line skeleton-line--price skeleton-shimmer"></span><span class="skeleton-btn skeleton-shimmer"></span></div></div></div>
+          </div>
 
-          <!-- Producto 3 -->
-          <article class="product-card" data-category="hogar" data-id="3"
-            data-name="Bruma Armonizante Hogar & Almohada"
-            data-category-label="Aromas & Hogar"
-            data-price="28.00"
-            data-original-price="38.00"
-            data-rating="★ 4.8 (98 reseñas)"
-            data-badge="Esencial Hogar"
-            data-images="https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=900&q=80|https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=900&q=80|https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=80"
-            data-desc="Bruma botánica elaborada con destilado de lavanda provenzal pura, madera de sándalo y notas frescas de bergamota. Su fórmula libre de alcohol irritante no mancha los tejidos y crea una atmósfera de calma inmediata en dormitorios, almohadas y salas de descanso."
-            data-usage="Vaporiza a unos 30 cm de distancia sobre cojines, ropa de cama o en el ambiente 15 minutos antes de descansar o durante momentos de meditación y lectura."
-            data-skintype="Apto para todos los espacios del hogar y textiles delicados."
-            data-sizes="120 ml (Atomizador)|250 ml (Recarga eco)">
-            <div class="product-visual">
-              <span class="product-badge">Esencial Hogar</span>
-              <img src="https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80" alt="Bruma Botánica Armonizante Hogar &amp; Almohada" class="product-img" loading="lazy" />
-              <button type="button" class="btn-quick-view" aria-label="Ver detalles de Bruma Armonizante">
-                <span>🔍 Ver Detalles</span>
-              </button>
-            </div>
-            <div class="product-content">
-              <div class="product-meta">
-                <span class="product-category">Aromas &amp; Hogar</span>
-                <span class="product-rating">★ 4.8 (98)</span>
-              </div>
-              <h3 class="product-name">Bruma Armonizante Hogar &amp; Almohada</h3>
-              <p class="product-benefits">
-                <strong>Resumen de beneficios:</strong> Lavanda francesa pura, sándalo y bergamota. Despeja el estrés del día, purifica el aire de la estancia y favorece un sueño profundo y reparador.
-              </p>
-              <div class="product-footer">
-                <span class="product-price">S/ 28.00</span>
-                <button type="button" class="btn-add-cart" data-name="Bruma Armonizante Hogar & Almohada" data-price="28.00">
-                  Añadir a la bolsa
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- Producto 4 -->
-          <article class="product-card" data-category="hogar" data-id="4"
-            data-name="Vela Botánica Soja & Cuarzo Rosa"
-            data-category-label="Aromas & Hogar"
-            data-price="36.00"
-            data-original-price="48.00"
-            data-rating="★ 4.9 (115 reseñas)"
-            data-badge="Edición Limitada"
-            data-images="https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=900&q=80|https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=900&q=80|https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=900&q=80"
-            data-desc="Vela vertida artesanalmente con cera 100% de soja vegetal no transgénica, mecha de algodón orgánico e incrustación de cuarzo rosa natural. Desprende una fragancia limpia de jazmín blanco, peonías y vainilla suave con 55 horas de combustión libre de hollín tóxico."
-            data-usage="En el primer encendido, mantén la vela encendida hasta que la superficie se funda completamente hasta los bordes. Corta la mecha a 5 mm antes de cada nuevo uso."
-            data-skintype="Ideal para ambientar salas de estar, baños de inmersión y sesiones de yoga."
-            data-sizes="280 g (55 horas)|420 g (85 horas doble mecha)">
-            <div class="product-visual">
-              <span class="product-badge">Edición Limitada</span>
-              <img src="https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=800&q=80" alt="Vela Botánica Soja &amp; Cuarzo Rosa" class="product-img" loading="lazy" />
-              <button type="button" class="btn-quick-view" aria-label="Ver detalles de Vela Botánica">
-                <span>🔍 Ver Detalles</span>
-              </button>
-            </div>
-            <div class="product-content">
-              <div class="product-meta">
-                <span class="product-category">Aromas &amp; Hogar</span>
-                <span class="product-rating">★ 4.9 (115)</span>
-              </div>
-              <h3 class="product-name">Vela Botánica Soja &amp; Cuarzo Rosa</h3>
-              <p class="product-benefits">
-                <strong>Resumen de beneficios:</strong> Cera 100% de soja vegetal y mecha de algodón con notas de jazmín blanco y vainilla. 55 horas de combustión limpia libre de toxinas para calmar la mente.
-              </p>
-              <div class="product-footer">
-                <span class="product-price">S/ 36.00</span>
-                <button type="button" class="btn-add-cart" data-name="Vela Botánica Soja & Cuarzo Rosa" data-price="36.00">
-                  Añadir a la bolsa
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- Producto 5 -->
-          <article class="product-card" data-category="facial" data-id="5"
-            data-name="Bálsamo Floral Glow Multiusos"
-            data-category-label="Belleza Femenina"
-            data-price="22.00"
-            data-original-price="30.00"
-            data-rating="★ 5.0 (210 reseñas)"
-            data-badge="Tendencia Viral"
-            data-images="https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=900&q=80|https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=80|https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=900&q=80"
-            data-desc="Bálsamo nutritivo en barra formulado con escualano botánico de oliva, aceite de flor de camelia japonesa y pigmentos minerales micronizados. Se funde al contacto con la temperatura corporal para aportar un rubor fresco y saludable en labios y mejillas."
-            data-usage="Desliza suavemente sobre los pómulos y labios, y difumina con pequeños toques de la yema de los dedos. Aplica una segunda capa para intensificar el color si lo deseas."
-            data-skintype="Apto para todos los tonos y tipos de piel, incluso las más sensibles."
-            data-sizes="Tono Pétalo Rosa (Natural)|Tono Berry Glow (Intenso)">
-            <div class="product-visual">
-              <span class="product-badge">Tendencia Viral</span>
-              <img src="https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=800&q=80" alt="Bálsamo Labial &amp; Mejillas Floral Glow" class="product-img" loading="lazy" />
-              <button type="button" class="btn-quick-view" aria-label="Ver detalles de Bálsamo Floral Glow">
-                <span>🔍 Ver Detalles</span>
-              </button>
-            </div>
-            <div class="product-content">
-              <div class="product-meta">
-                <span class="product-category">Belleza Femenina</span>
-                <span class="product-rating">★ 5.0 (210)</span>
-              </div>
-              <h3 class="product-name">Bálsamo Floral Glow Multiusos</h3>
-              <p class="product-benefits">
-                <strong>Resumen de beneficios:</strong> Escualano botánico y aceite de camelia con pigmento modulable. Proporciona hidratación prolongada y un rubor fresco y saludable en labios y pómulos.
-              </p>
-              <div class="product-footer">
-                <span class="product-price">S/ 22.00</span>
-                <button type="button" class="btn-add-cart" data-name="Bálsamo Floral Glow Multiusos" data-price="22.00">
-                  Añadir a la bolsa
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- Producto 6 -->
-          <article class="product-card" data-category="corporal" data-id="6"
-            data-name="Aceite Corporal Oro Botánico"
-            data-category-label="Cuerpo & Mente"
-            data-price="38.00"
-            data-original-price="50.00"
-            data-rating="★ 4.9 (167 reseñas)"
-            data-badge="Recomendado"
-            data-images="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=80|https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=900&q=80|https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=900&q=80"
-            data-desc="Mezcla botánica prensada en frío de aceite de jojoba dorada virgen, rosa mosqueta patagónica y vitamina E pura. Su textura de tacto seco se absorbe de inmediato sin residuo graso, devolviendo la firmeza, suavidad y luminosidad natural a todo tu cuerpo."
-            data-usage="Aplica sobre la piel ligeramente húmeda después de la ducha con masajes circulares ascendentes desde los tobillos hasta el pecho para retener la máxima hidratación."
-            data-skintype="Piel desvitalizada, seca o expuesta a cambios de clima."
-            data-sizes="100 ml (Gotero dosificador)|200 ml (Edición familiar)">
-            <div class="product-visual">
-              <span class="product-badge">Recomendado</span>
-              <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80" alt="Aceite Corporal Sedoso Oro Botánico" class="product-img" loading="lazy" />
-              <button type="button" class="btn-quick-view" aria-label="Ver detalles de Aceite Corporal Oro">
-                <span>🔍 Ver Detalles</span>
-              </button>
-            </div>
-            <div class="product-content">
-              <div class="product-meta">
-                <span class="product-category">Cuerpo &amp; Mente</span>
-                <span class="product-rating">★ 4.9 (167)</span>
-              </div>
-              <h3 class="product-name">Aceite Corporal Oro Botánico</h3>
-              <p class="product-benefits">
-                <strong>Resumen de beneficios:</strong> Aceites prensados en frío de jojoba, rosa mosqueta y vitamina E. Tacto seco y sedoso que devuelve la firmeza y luminosidad a tu cuerpo tras la ducha.
-              </p>
-              <div class="product-footer">
-                <span class="product-price">S/ 38.00</span>
-                <button type="button" class="btn-add-cart" data-name="Aceite Corporal Oro Botánico" data-price="38.00">
-                  Añadir a la bolsa
-                </button>
-              </div>
-            </div>
-          </article>
+          <div id="trendingFeedback" class="trending-feedback" hidden></div>
+          <p id="trendingCarouselStatus" class="sr-only" role="status" aria-live="polite"></p>
         </div>
       </div>
     </section>
@@ -735,13 +534,13 @@
               Descripción completa del producto con ingredientes botánicos y beneficios.
             </p>
 
-            <div class="modal-accordion">
-              <div class="accordion-item">
-                <h4 class="accordion-title">✨ Ritual de Aplicación</h4>
+            <div class="modal-accordion" id="modalAccordion">
+              <div class="accordion-item" id="modalHighlightsItem">
+                <h4 class="accordion-title" id="modalHighlightsTitle">✨ Notas Destacadas</h4>
                 <p class="accordion-body" id="modalProductUsage">Instrucciones de uso diario.</p>
               </div>
-              <div class="accordion-item">
-                <h4 class="accordion-title">🌸 Tipo de Piel</h4>
+              <div class="accordion-item" id="modalIdealForItem">
+                <h4 class="accordion-title" id="modalIdealForTitle">🌸 Ideal para</h4>
                 <p class="accordion-body" id="modalProductSkinType">Recomendación según tu piel.</p>
               </div>
             </div>
