@@ -114,6 +114,9 @@ export function initTrendingProductsSection({ onOpenProductModal, onAddToCart } 
             sku: product.sku,
             name: product.name,
             price: product.price,
+            originalPrice: product.pricing?.showStrikethrough ? product.pricing.unitPrice : null,
+            hasOffer: Boolean(product.pricing?.hasOffer),
+            currencySymbol: product.pricing?.activeCurrencySymbol || 'S/',
             image: product.images.sm || product.images.md,
             category: product.brand || product.categoryLabel
           },

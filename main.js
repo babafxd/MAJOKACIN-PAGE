@@ -108,12 +108,22 @@ async function initApp() {
 
   function addItemToCart(itemData, qty = 1) {
     const safePrice = Number.isFinite(Number(itemData.price)) ? Number(itemData.price) : 0;
+    const safeOriginalPrice =
+      itemData.originalPrice != null &&
+      Number.isFinite(Number(itemData.originalPrice)) &&
+      Number(itemData.originalPrice) > safePrice
+        ? Number(itemData.originalPrice)
+        : null;
+    const safeCurrencySymbol = itemData.currencySymbol || 'S/';
     const existingIndex = cart.findIndex(i =>
       (itemData.id && i.id === itemData.id) || (!itemData.id && i.name === itemData.name)
     );
     if (existingIndex > -1) {
       cart[existingIndex].qty += qty;
       cart[existingIndex].price = safePrice;
+      cart[existingIndex].originalPrice = safeOriginalPrice;
+      cart[existingIndex].hasOffer = Boolean(itemData.hasOffer);
+      cart[existingIndex].currencySymbol = safeCurrencySymbol;
       if (itemData.image) cart[existingIndex].image = itemData.image;
     } else {
       cart.push({
@@ -121,6 +131,9 @@ async function initApp() {
         sku: itemData.sku || '',
         name: itemData.name,
         price: safePrice,
+        originalPrice: safeOriginalPrice,
+        hasOffer: Boolean(itemData.hasOffer),
+        currencySymbol: safeCurrencySymbol,
         image: itemData.image || '',
         category: itemData.category || '',
         qty: qty
@@ -183,6 +196,14 @@ async function initApp() {
 
         cart.forEach((item, index) => {
           const unitPrice = Number(item.price) || 0;
+          const symbol = escapeHtml(item.currencySymbol || 'S/');
+          const hasOriginal =
+            item.originalPrice != null &&
+            Number.isFinite(Number(item.originalPrice)) &&
+            Number(item.originalPrice) > unitPrice;
+          const originalMarkup = hasOriginal
+            ? `<del class="cart-item-original-price">${symbol} ${Number(item.originalPrice).toFixed(2)}</del>`
+            : '';
           const safeName = escapeHtml(item.name);
           const safeImg = escapeHtml(item.image || '/src/image/logo-majokacin-cabecera.png');
           const itemEl = document.createElement('div');
@@ -200,7 +221,8 @@ async function initApp() {
                 </button>
               </div>
               <div class="cart-item-pricing">
-                <span class="cart-item-unit-price">S/ ${unitPrice.toFixed(2)} c/u</span>
+                <span class="cart-item-unit-price${hasOriginal ? ' is-offer' : ''}">${symbol} ${unitPrice.toFixed(2)} c/u</span>
+                ${originalMarkup}
               </div>
               <div class="cart-item-footer">
                 <div class="cart-qty-stepper" aria-label="Selector de cantidad para ${safeName}">
@@ -210,7 +232,7 @@ async function initApp() {
                 </div>
                 <div class="cart-item-subtotal">
                   <span class="cart-subtotal-label">Subtotal:</span>
-                  <span class="cart-subtotal-val">S/ ${(unitPrice * item.qty).toFixed(2)}</span>
+                  <span class="cart-subtotal-val">${symbol} ${(unitPrice * item.qty).toFixed(2)}</span>
                 </div>
               </div>
             </div>
@@ -274,10 +296,13 @@ async function initApp() {
 
     const lines = cart.map(item => {
       const unitLabel = item.qty === 1 ? '1 unidad' : `${item.qty} unidades`;
+      const symbol = item.currencySymbol || 'S/';
       const subtotalFormatted = (item.price * item.qty).toFixed(2);
-      return `${unitLabel} x ${item.name} - S/ ${subtotalFormatted}`;
+      const offerTag = item.hasOffer ? ' (Oferta)' : '';
+      return `${unitLabel} x ${item.name}${offerTag} - ${symbol} ${subtotalFormatted}`;
     });
 
+    const totalSymbol = cart[0]?.currencySymbol || 'S/';
     const total = getCartTotalPrice().toFixed(2);
 
     return [
@@ -286,7 +311,7 @@ async function initApp() {
       '',
       ...lines,
       '',
-      `Monto total aproximado: S/ ${total}`,
+      `Monto total aproximado: ${totalSymbol} ${total}`,
       '',
       '¿Me confirmas si puedes realizar el pedido?',
       'Muchas gracias'
@@ -336,6 +361,7 @@ async function initApp() {
   const modalThumbsRow = document.getElementById('modalThumbsRow');
   const modalProductBadge = document.getElementById('modalProductBadge');
   const modalProductCategory = document.getElementById('modalProductCategory');
+  const modalProductGender = document.getElementById('modalProductGender');
   const modalProductRating = document.getElementById('modalProductRating');
   const modalProductName = document.getElementById('modalProductName');
   const modalProductPrice = document.getElementById('modalProductPrice');
@@ -377,13 +403,40 @@ async function initApp() {
     if (modalQtyDisplay) modalQtyDisplay.textContent = currentQty;
 
     if (modalProductName) modalProductName.textContent = product.name;
-    if (modalProductCategory) modalProductCategory.textContent = product.categoryLabel || 'General';
+    if (modalProductCategory) {
+      modalProductCategory.textContent = product.brand || product.categoryLabel || 'General';
+    }
+
+    if (modalProductGender) {
+      if (product.gender?.label) {
+        modalProductGender.textContent = product.gender.label;
+        modalProductGender.className = `product-gender-chip product-gender-chip--${product.gender.slug}`;
+        modalProductGender.removeAttribute('hidden');
+      } else {
+        modalProductGender.textContent = '';
+        modalProductGender.setAttribute('hidden', '');
+      }
+    }
+
+    const pricing = product.pricing || {};
+    const hasOffer = Boolean(pricing.hasOffer);
+    const hasDiscount = Boolean(pricing.hasDiscount);
+    const showStrikethrough = Boolean(pricing.showStrikethrough);
 
     if (modalProductBadge) {
-      if (product.brand) {
+      if (hasOffer) {
+        modalProductBadge.textContent =
+          hasDiscount && pricing.discountPercent > 0
+            ? `OFERTA · -${pricing.discountPercent}%`
+            : 'OFERTA';
+        modalProductBadge.classList.add('modal-product-badge--offer');
+        modalProductBadge.style.display = 'inline-block';
+      } else if (product.brand) {
         modalProductBadge.textContent = product.brand;
+        modalProductBadge.classList.remove('modal-product-badge--offer');
         modalProductBadge.style.display = 'inline-block';
       } else {
+        modalProductBadge.classList.remove('modal-product-badge--offer');
         modalProductBadge.style.display = 'none';
       }
     }
@@ -398,12 +451,66 @@ async function initApp() {
     }
 
     if (modalProductPrice) {
-      modalProductPrice.textContent = product.formattedPrice || formatCurrency(currentUnitPrice, currentCurrencySymbol);
+      const symbol = pricing.activeCurrencySymbol || currentCurrencySymbol;
+      const parts = pricing.activePriceParts;
+      const formattedFull = product.formattedPrice || formatCurrency(currentUnitPrice, symbol);
+
+      modalProductPrice.classList.toggle('modal-current-price--offer', hasOffer);
+      modalProductPrice.innerHTML = '';
+
+      if (parts) {
+        const srText = document.createElement('span');
+        srText.className = 'sr-only';
+        srText.textContent = hasOffer ? `Precio de oferta: ${formattedFull}` : `Precio: ${formattedFull}`;
+
+        const visualWrap = document.createElement('span');
+        visualWrap.className = 'price-visual';
+        visualWrap.setAttribute('aria-hidden', 'true');
+
+        const currEl = document.createElement('span');
+        currEl.className = 'price-currency';
+        currEl.textContent = symbol;
+
+        const intEl = document.createElement('span');
+        intEl.className = 'price-integer';
+        intEl.textContent = parts.integer;
+
+        const decEl = document.createElement('sup');
+        decEl.className = 'price-decimals';
+        decEl.textContent = parts.decimals;
+
+        visualWrap.append(currEl, intEl, decEl);
+        modalProductPrice.append(srText, visualWrap);
+      } else {
+        modalProductPrice.textContent = formattedFull;
+      }
     }
 
-    // Ocultar precio tachado y descuento mientras se opera con precioUnitario único
-    if (modalProductOriginalPrice) modalProductOriginalPrice.style.display = 'none';
-    if (modalProductDiscount) modalProductDiscount.style.display = 'none';
+    if (modalProductOriginalPrice) {
+      if (showStrikethrough && pricing.formattedUnitPrice) {
+        modalProductOriginalPrice.innerHTML = '';
+        const srOrig = document.createElement('span');
+        srOrig.className = 'sr-only';
+        srOrig.textContent = 'Precio regular: ';
+        const valOrig = document.createElement('span');
+        valOrig.textContent = pricing.formattedUnitPrice;
+        modalProductOriginalPrice.append(srOrig, valOrig);
+        modalProductOriginalPrice.style.display = 'inline';
+      } else {
+        modalProductOriginalPrice.style.display = 'none';
+      }
+    }
+
+    if (modalProductDiscount) {
+      if (hasDiscount && pricing.discountPercent > 0) {
+        modalProductDiscount.textContent = pricing.formattedSavings
+          ? `-${pricing.discountPercent}% · Ahorras ${pricing.formattedSavings}`
+          : `-${pricing.discountPercent}%`;
+        modalProductDiscount.style.display = 'inline-flex';
+      } else {
+        modalProductDiscount.style.display = 'none';
+      }
+    }
 
     if (modalProductDesc) {
       modalProductDesc.textContent = product.description || '';
@@ -528,6 +635,11 @@ async function initApp() {
         sku: currentModalProduct.sku,
         name: currentModalProduct.name,
         price: currentModalProduct.price,
+        originalPrice: currentModalProduct.pricing?.showStrikethrough
+          ? currentModalProduct.pricing.unitPrice
+          : null,
+        hasOffer: Boolean(currentModalProduct.pricing?.hasOffer),
+        currencySymbol: currentModalProduct.pricing?.activeCurrencySymbol || 'S/',
         image: currentModalProduct.images?.sm || currentModalProduct.images?.md || '',
         category: currentModalProduct.brand || currentModalProduct.categoryLabel
       }, currentQty);

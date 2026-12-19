@@ -9,10 +9,49 @@ function collapseSpaces(value) {
   return String(value || '').replace(/\s+/g, ' ').trim();
 }
 
+export function resolveCurrencySymbol(currencyCode = 'PEN') {
+  const normalized = collapseSpaces(currencyCode || 'PEN').toUpperCase();
+  if (normalized === 'PEN') return 'S/';
+  if (normalized === 'USD') return '$';
+  if (normalized === 'EUR') return '€';
+  return normalized || 'S/';
+}
+
 export function formatCurrency(amount, currencySymbol = 'S/') {
   const numeric = Number(amount);
   const safeAmount = Number.isFinite(numeric) ? numeric : 0;
   return `${currencySymbol} ${safeAmount.toFixed(2)}`;
+}
+
+export function splitPriceParts(amount) {
+  const numeric = Number(amount);
+  const safeAmount = Number.isFinite(numeric) ? numeric : 0;
+  const [integer, decimals] = safeAmount.toFixed(2).split('.');
+  return Object.freeze({ integer, decimals });
+}
+
+function formatSavingsValue(amount) {
+  const numeric = Number(amount);
+  if (!Number.isFinite(numeric) || numeric <= 0) return '0';
+  const rounded = Number(numeric.toFixed(2));
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
+}
+
+const GENDER_MAP = Object.freeze({
+  HOMBRE: Object.freeze({ code: 'HOMBRE', slug: 'hombre', label: 'Hombre' }),
+  MUJER: Object.freeze({ code: 'MUJER', slug: 'mujer', label: 'Mujer' }),
+  UNISEX: Object.freeze({ code: 'UNISEX', slug: 'unisex', label: 'Unisex' })
+});
+
+function normalizeGender(rawGender) {
+  const code = collapseSpaces(rawGender).toUpperCase();
+  if (!code) return null;
+  if (GENDER_MAP[code]) return GENDER_MAP[code];
+  return Object.freeze({
+    code,
+    slug: slugifyCategory(code),
+    label: formatHumanLabel(code)
+  });
 }
 
 function slugifyCategory(value) {
@@ -103,14 +142,42 @@ function normalizeImages(dto) {
 }
 
 /**
- * Normaliza la estructura de precios.
- * Preparado para soportar los 3 precios planeados por negocio; actualmente expone `precioUnitario` tal cual.
+ * Normaliza la estructura de precios incluyendo ofertas (`precioOferta`, `monedaOferta`).
+ * Regla de negocio: cuando `precioOferta` es distinto de null y mayor a 0, pasa a ser el
+ * precio activo; si además es menor que `precioUnitario`, habilita tachado y ahorro.
  */
 function normalizePricing(dto) {
   const rawUnit = Number(dto?.precioUnitario);
-  const unitPrice = Number.isFinite(rawUnit) ? rawUnit : 0;
+  const unitPrice = Number.isFinite(rawUnit) && rawUnit >= 0 ? rawUnit : 0;
   const currency = collapseSpaces(dto?.moneda || 'PEN').toUpperCase();
-  const currencySymbol = currency === 'PEN' ? 'S/' : currency;
+  const currencySymbol = resolveCurrencySymbol(currency);
+
+  const rawOffer = dto?.precioOferta;
+  const parsedOffer =
+    rawOffer !== null && rawOffer !== undefined && String(rawOffer).trim() !== ''
+      ? Number(rawOffer)
+      : NaN;
+  const hasOffer = Number.isFinite(parsedOffer) && parsedOffer > 0;
+  const offerPrice = hasOffer ? parsedOffer : null;
+
+  const offerCurrency = collapseSpaces(dto?.monedaOferta || currency || 'PEN').toUpperCase();
+  const offerCurrencySymbol = resolveCurrencySymbol(offerCurrency);
+
+  const activePrice = hasOffer ? offerPrice : unitPrice;
+  const activeCurrency = hasOffer ? offerCurrency : currency;
+  const activeCurrencySymbol = hasOffer ? offerCurrencySymbol : currencySymbol;
+
+  const hasDiscount = hasOffer && unitPrice > 0 && offerPrice < unitPrice;
+  const showStrikethrough = hasDiscount;
+  const discountPercent = hasDiscount
+    ? Math.round(((unitPrice - offerPrice) / unitPrice) * 100)
+    : 0;
+  const savingsAmount = hasDiscount
+    ? Number((unitPrice - offerPrice).toFixed(2))
+    : 0;
+  const formattedSavings = hasDiscount
+    ? `${activeCurrencySymbol} ${formatSavingsValue(savingsAmount)}`
+    : '';
 
   const priceTier2 = dto?.precioDos != null && Number.isFinite(Number(dto.precioDos))
     ? Number(dto.precioDos)
@@ -121,12 +188,28 @@ function normalizePricing(dto) {
 
   return {
     unitPrice,
+    unitCurrency: currency,
+    unitCurrencySymbol: currencySymbol,
+    formattedUnitPrice: formatCurrency(unitPrice, currencySymbol),
+    offerPrice,
+    offerCurrency,
+    offerCurrencySymbol,
+    formattedOfferPrice: hasOffer ? formatCurrency(offerPrice, offerCurrencySymbol) : '',
+    hasOffer,
+    hasDiscount,
+    showStrikethrough,
+    discountPercent,
+    savingsAmount,
+    formattedSavings,
     priceTier2,
     priceTier3,
-    activePrice: unitPrice,
-    currency,
-    currencySymbol,
-    formattedActivePrice: formatCurrency(unitPrice, currencySymbol)
+    activePrice,
+    activeCurrency,
+    activeCurrencySymbol,
+    activePriceParts: splitPriceParts(activePrice),
+    currency: activeCurrency,
+    currencySymbol: activeCurrencySymbol,
+    formattedActivePrice: formatCurrency(activePrice, activeCurrencySymbol)
   };
 }
 
@@ -135,6 +218,7 @@ export function mapProductDtoToDomain(dto, index = 0) {
   const sku = collapseSpaces(dto?.codigo);
   const name = collapseSpaces(dto?.nombre) || 'Producto Majokacin';
   const brand = collapseSpaces(dto?.marca) || 'Majokacin';
+  const gender = normalizeGender(dto?.genero);
   const rawCategory = collapseSpaces(dto?.categoria) || 'GENERAL';
   const categorySlug = slugifyCategory(rawCategory);
   const categoryLabel = formatHumanLabel(rawCategory);
@@ -149,6 +233,7 @@ export function mapProductDtoToDomain(dto, index = 0) {
     sku,
     name,
     brand,
+    gender,
     unit,
     rawCategory,
     categorySlug,

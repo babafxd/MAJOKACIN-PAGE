@@ -1,6 +1,7 @@
 /**
  * Componente de tarjeta de producto para la fila de "Productos en Tendencia".
- * Construye nodos DOM seguros (sin interpolación HTML sin escapar) y aprovecha srcset WebP.
+ * Construye nodos DOM seguros (sin interpolación HTML sin escapar), destaca ofertas
+ * con precio regular tachado, chip de ahorro real, género y aprovecha srcset WebP.
  */
 
 const CARD_IMAGE_SIZES =
@@ -8,21 +9,87 @@ const CARD_IMAGE_SIZES =
 
 const FALLBACK_IMAGE = '/src/image/logo-majokacin-cabecera.png';
 
+function createFormattedPriceNode(pricing, { isOffer = false } = {}) {
+  const symbol = pricing?.activeCurrencySymbol || 'S/';
+  const parts = pricing?.activePriceParts || { integer: '0', decimals: '00' };
+  const formattedFull = pricing?.formattedActivePrice || `${symbol} ${parts.integer}.${parts.decimals}`;
+
+  const priceEl = document.createElement('span');
+  priceEl.className = isOffer ? 'product-price product-price--offer' : 'product-price';
+
+  const srText = document.createElement('span');
+  srText.className = 'sr-only';
+  srText.textContent = isOffer
+    ? `Precio de oferta: ${formattedFull}`
+    : `Precio: ${formattedFull}`;
+  priceEl.appendChild(srText);
+
+  const visualWrap = document.createElement('span');
+  visualWrap.className = 'price-visual';
+  visualWrap.setAttribute('aria-hidden', 'true');
+
+  const currencyEl = document.createElement('span');
+  currencyEl.className = 'price-currency';
+  currencyEl.textContent = symbol;
+
+  const integerEl = document.createElement('span');
+  integerEl.className = 'price-integer';
+  integerEl.textContent = parts.integer;
+
+  const decimalsEl = document.createElement('sup');
+  decimalsEl.className = 'price-decimals';
+  decimalsEl.textContent = parts.decimals;
+
+  visualWrap.append(currencyEl, integerEl, decimalsEl);
+  priceEl.appendChild(visualWrap);
+
+  return priceEl;
+}
+
 export function createProductCardElement(product, { index = 0, total = 6 } = {}) {
+  const pricing = product.pricing || {};
+  const hasOffer = Boolean(pricing.hasOffer);
+  const hasDiscount = Boolean(pricing.hasDiscount);
+  const showStrikethrough = Boolean(pricing.showStrikethrough);
+  const gender = product.gender || null;
+
   const article = document.createElement('article');
-  article.className = 'product-card product-card--trending product-card--enter';
+  article.className = `product-card product-card--trending product-card--enter${hasOffer ? ' product-card--offer' : ''}`;
   article.style.setProperty('--enter-delay', `${index * 60}ms`);
   article.setAttribute('role', 'group');
   article.setAttribute('aria-roledescription', 'slide');
   article.setAttribute('aria-label', `${index + 1} de ${total}: ${product.name}`);
   article.dataset.productId = product.id;
   article.dataset.category = product.categorySlug;
+  article.dataset.hasOffer = String(hasOffer);
+  if (gender?.slug) {
+    article.dataset.gender = gender.slug;
+  }
 
-  // Bloque visual (imagen cuadrada + marca + vista rápida)
+  // Bloque visual (imagen cuadrada + badge de oferta o marca + vista rápida)
   const visual = document.createElement('div');
   visual.className = 'product-visual';
 
-  if (product.brand) {
+  if (hasOffer) {
+    const offerBadge = document.createElement('span');
+    offerBadge.className = 'product-offer-badge';
+
+    if (hasDiscount && pricing.discountPercent > 0) {
+      const fullLabel = document.createElement('span');
+      fullLabel.className = 'offer-badge-full';
+      fullLabel.textContent = `OFERTA · -${pricing.discountPercent}%`;
+
+      const compactLabel = document.createElement('span');
+      compactLabel.className = 'offer-badge-compact';
+      compactLabel.textContent = `-${pricing.discountPercent}% OFF`;
+
+      offerBadge.append(fullLabel, compactLabel);
+    } else {
+      offerBadge.textContent = 'OFERTA';
+    }
+
+    visual.appendChild(offerBadge);
+  } else if (product.brand) {
     const badge = document.createElement('span');
     badge.className = 'product-badge';
     badge.textContent = product.brand;
@@ -89,12 +156,26 @@ export function createProductCardElement(product, { index = 0, total = 6 } = {})
   const meta = document.createElement('div');
   meta.className = 'product-meta';
 
-  const categoryEl = document.createElement('span');
-  categoryEl.className = 'product-category';
-  categoryEl.textContent = product.categoryLabel || product.rawCategory || 'General';
-  meta.appendChild(categoryEl);
+  const brandEl = document.createElement('span');
+  brandEl.className = 'product-brand';
+  brandEl.textContent = product.brand || product.categoryLabel || 'General';
+  meta.appendChild(brandEl);
+
+  if (gender?.label) {
+    const genderChip = document.createElement('span');
+    genderChip.className = `product-gender-chip product-gender-chip--${gender.slug}`;
+    genderChip.textContent = gender.label;
+    meta.appendChild(genderChip);
+  }
 
   content.appendChild(meta);
+
+  if (hasDiscount && pricing.formattedSavings) {
+    const savingsEl = document.createElement('div');
+    savingsEl.className = 'product-savings-chip';
+    savingsEl.textContent = `Ahorras ${pricing.formattedSavings}`;
+    content.appendChild(savingsEl);
+  }
 
   const titleEl = document.createElement('h3');
   titleEl.className = 'product-name';
@@ -113,12 +194,26 @@ export function createProductCardElement(product, { index = 0, total = 6 } = {})
   footer.className = 'product-footer';
 
   const priceWrap = document.createElement('div');
-  priceWrap.className = 'product-price-group';
+  priceWrap.className = hasOffer ? 'product-price-group product-price-group--offer' : 'product-price-group';
 
-  const priceEl = document.createElement('span');
-  priceEl.className = 'product-price';
-  priceEl.textContent = product.formattedPrice;
+  const priceEl = createFormattedPriceNode(pricing, { isOffer: hasOffer });
   priceWrap.appendChild(priceEl);
+
+  if (showStrikethrough && pricing.formattedUnitPrice) {
+    const originalEl = document.createElement('del');
+    originalEl.className = 'product-price-original';
+
+    const originalSr = document.createElement('span');
+    originalSr.className = 'sr-only';
+    originalSr.textContent = 'Precio regular: ';
+
+    const originalVal = document.createElement('span');
+    originalVal.textContent = pricing.formattedUnitPrice;
+
+    originalEl.append(originalSr, originalVal);
+    priceWrap.appendChild(originalEl);
+  }
+
   footer.appendChild(priceWrap);
 
   const addBtn = document.createElement('button');

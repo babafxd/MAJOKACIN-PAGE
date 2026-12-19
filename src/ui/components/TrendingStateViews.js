@@ -21,8 +21,16 @@ export function renderTrendingSkeletons(trackEl, count = 6) {
     const content = document.createElement('div');
     content.className = 'product-content';
 
+    const metaRow = document.createElement('div');
+    metaRow.className = 'skeleton-meta-row';
+
     const lineSm = document.createElement('span');
     lineSm.className = 'skeleton-line skeleton-line--sm skeleton-shimmer';
+
+    const lineChip = document.createElement('span');
+    lineChip.className = 'skeleton-line skeleton-line--chip skeleton-shimmer';
+
+    metaRow.append(lineSm, lineChip);
 
     const lineTitle = document.createElement('span');
     lineTitle.className = 'skeleton-line skeleton-line--title skeleton-shimmer';
@@ -40,7 +48,7 @@ export function renderTrendingSkeletons(trackEl, count = 6) {
     btn.className = 'skeleton-btn skeleton-shimmer';
 
     footer.append(linePrice, btn);
-    content.append(lineSm, lineTitle, lineTitleShort, footer);
+    content.append(metaRow, lineTitle, lineTitleShort, footer);
     card.append(visual, content);
     fragment.appendChild(card);
   }
