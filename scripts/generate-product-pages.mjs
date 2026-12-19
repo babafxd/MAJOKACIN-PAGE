@@ -191,13 +191,13 @@ async function main() {
   }
 
   const templateHtml = fs.readFileSync(templatePath, 'utf8');
-  const apiUrl = (process.env.CATALOG_API_URL || 'https://erpdubu.tech').trim();
-  const apiKey = (process.env.CATALOG_API_KEY || '').trim();
+  const apiUrl = (process.env.VITE_CATALOG_API_URL || process.env.CATALOG_API_URL || 'https://erpdubu.tech').trim();
+  const apiKey = (process.env.VITE_CATALOG_API_KEY || process.env.CATALOG_API_KEY || '').trim();
 
   let products = [];
 
   if (!apiKey || apiKey === 'tu_api_key_erpdubu_aqui') {
-    console.warn('[SSG] CATALOG_API_KEY no configurada. Se mantiene el fallback dinámico CSR.');
+    console.warn('[SSG] VITE_CATALOG_API_KEY no configurada. Se mantiene el fallback dinámico CSR.');
   } else {
     try {
       const rawProducts = await fetchAllCatalogProducts({ apiUrl, apiKey });

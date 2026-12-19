@@ -29,9 +29,8 @@ jobs:
         run: npm run build
         env:
           VITE_MIMO_ENABLED: 'false'
-          CATALOG_API_URL: https://erpdubu.tech
-          CATALOG_ORIGIN: https://majokacin.com
-          CATALOG_API_KEY: ${{ secrets.CATALOG_API_KEY }}
+          VITE_CATALOG_API_URL: https://erpdubu.tech
+          VITE_CATALOG_API_KEY: ${{ secrets.VITE_CATALOG_API_KEY }}
 
       - name: 5. Desplegar carpeta dist al VPS vía SSH
         uses: easingthemes/ssh-deploy@v5.0.3

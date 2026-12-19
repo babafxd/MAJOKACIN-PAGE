@@ -11,6 +11,14 @@ import { mapCatalogResponse, mapSingleProductResponse } from './catalog.mapper.j
 
 let staticSlugIndexPromise = null;
 
+function getCatalogHeaders() {
+  const headers = {};
+  if (!CATALOG_CONFIG.isLocalRuntime && CATALOG_CONFIG.apiKey) {
+    headers.Authorization = `Bearer ${CATALOG_CONFIG.apiKey}`;
+  }
+  return headers;
+}
+
 async function fetchStaticSlugIndex() {
   if (staticSlugIndexPromise) return staticSlugIndexPromise;
   staticSlugIndexPromise = fetch('/producto/slug-index.json', {
@@ -42,6 +50,7 @@ export async function fetchCatalogProducts({
       limit: safeLimit,
       offset
     },
+    headers: getCatalogHeaders(),
     timeoutMs: CATALOG_CONFIG.timeoutMs,
     signal
   });
@@ -76,6 +85,7 @@ export async function fetchProductByKey(skuOrUuid, { signal } = {}) {
 
   const payload = await httpGet(`${CATALOG_CONFIG.productsPath}/${encodeURIComponent(cleanKey)}`, {
     baseUrl: CATALOG_CONFIG.baseUrl,
+    headers: getCatalogHeaders(),
     timeoutMs: CATALOG_CONFIG.timeoutMs,
     signal
   });
@@ -95,6 +105,7 @@ export async function checkProductExists(skuOrUuid, { signal } = {}) {
   if (!cleanKey) return false;
   return httpHead(`${CATALOG_CONFIG.productsPath}/${encodeURIComponent(cleanKey)}`, {
     baseUrl: CATALOG_CONFIG.baseUrl,
+    headers: getCatalogHeaders(),
     signal
   });
 }

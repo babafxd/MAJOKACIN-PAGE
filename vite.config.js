@@ -83,8 +83,8 @@ function productRouteFallbackPlugin() {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const catalogTarget = env.CATALOG_API_URL || env.VITE_CATALOG_API_URL || 'https://erpdubu.tech';
-  const catalogApiKey = (env.CATALOG_API_KEY || '').trim();
+  const catalogTarget = env.VITE_CATALOG_API_URL || env.CATALOG_API_URL || 'https://erpdubu.tech';
+  const catalogApiKey = (env.VITE_CATALOG_API_KEY || env.CATALOG_API_KEY || '').trim();
 
   const proxyHeaders = {};
   if (catalogApiKey) {
