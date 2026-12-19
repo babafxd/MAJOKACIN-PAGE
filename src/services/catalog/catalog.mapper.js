@@ -32,9 +32,8 @@ export function splitPriceParts(amount) {
 
 function formatSavingsValue(amount) {
   const numeric = Number(amount);
-  if (!Number.isFinite(numeric) || numeric <= 0) return '0';
-  const rounded = Number(numeric.toFixed(2));
-  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
+  if (!Number.isFinite(numeric) || numeric <= 0) return '0.00';
+  return numeric.toFixed(2);
 }
 
 const GENDER_MAP = Object.freeze({

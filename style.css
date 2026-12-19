@@ -851,10 +851,6 @@ body.mimo-off .hero-content {
   white-space: nowrap;
 }
 
-.offer-badge-compact {
-  display: none;
-}
-
 .product-content {
   padding: 13px 14px 15px;
   display: flex;
@@ -1063,14 +1059,6 @@ body.mimo-off .hero-content {
     left: 8px;
     font-size: 9.5px;
     padding: 4px 8px;
-  }
-
-  .offer-badge-full {
-    display: none;
-  }
-
-  .offer-badge-compact {
-    display: inline;
   }
 
   .product-brand {

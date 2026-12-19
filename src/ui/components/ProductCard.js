@@ -73,21 +73,7 @@ export function createProductCardElement(product, { index = 0, total = 6 } = {})
   if (hasOffer) {
     const offerBadge = document.createElement('span');
     offerBadge.className = 'product-offer-badge';
-
-    if (hasDiscount && pricing.discountPercent > 0) {
-      const fullLabel = document.createElement('span');
-      fullLabel.className = 'offer-badge-full';
-      fullLabel.textContent = `OFERTA · -${pricing.discountPercent}%`;
-
-      const compactLabel = document.createElement('span');
-      compactLabel.className = 'offer-badge-compact';
-      compactLabel.textContent = `-${pricing.discountPercent}% OFF`;
-
-      offerBadge.append(fullLabel, compactLabel);
-    } else {
-      offerBadge.textContent = 'OFERTA';
-    }
-
+    offerBadge.textContent = 'OFERTA';
     visual.appendChild(offerBadge);
   } else if (product.brand) {
     const badge = document.createElement('span');

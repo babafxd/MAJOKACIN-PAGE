@@ -425,10 +425,7 @@ async function initApp() {
 
     if (modalProductBadge) {
       if (hasOffer) {
-        modalProductBadge.textContent =
-          hasDiscount && pricing.discountPercent > 0
-            ? `OFERTA · -${pricing.discountPercent}%`
-            : 'OFERTA';
+        modalProductBadge.textContent = 'OFERTA';
         modalProductBadge.classList.add('modal-product-badge--offer');
         modalProductBadge.style.display = 'inline-block';
       } else if (product.brand) {
@@ -502,10 +499,8 @@ async function initApp() {
     }
 
     if (modalProductDiscount) {
-      if (hasDiscount && pricing.discountPercent > 0) {
-        modalProductDiscount.textContent = pricing.formattedSavings
-          ? `-${pricing.discountPercent}% · Ahorras ${pricing.formattedSavings}`
-          : `-${pricing.discountPercent}%`;
+      if (hasDiscount && pricing.formattedSavings) {
+        modalProductDiscount.textContent = `Ahorras ${pricing.formattedSavings}`;
         modalProductDiscount.style.display = 'inline-flex';
       } else {
         modalProductDiscount.style.display = 'none';
