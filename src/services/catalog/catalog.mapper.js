@@ -1,7 +1,9 @@
 /**
  * Adaptador (Anti-Corruption Layer) para transformar los DTOs del ERP Dubu
- * en entidades consistentes del dominio visual de Majokacin.
+ * en entidades consistentes del dominio visual y SEO de Majokacin.
  */
+
+import { buildProductPath, slugifyProductName } from '../../seo/slug.js';
 
 const FALLBACK_PRODUCT_IMAGE = '/src/image/logo-majokacin-cabecera.png';
 
@@ -54,20 +56,20 @@ function normalizeGender(rawGender) {
 }
 
 function slugifyCategory(value) {
-  return collapseSpaces(value)
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'general';
+  return (
+    collapseSpaces(value)
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'general'
+  );
 }
 
 function formatHumanLabel(value) {
   const clean = collapseSpaces(value);
   if (!clean) return 'General';
-  return clean
-    .toLowerCase()
-    .replace(/\b\w/g, char => char.toUpperCase());
+  return clean.toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
 }
 
 /**
@@ -107,9 +109,7 @@ function parseProductDescription(rawDescription) {
 
   const mainDescription = collapseSpaces(working) || collapseSpaces(raw);
   const shortSummary =
-    mainDescription.length > 115
-      ? `${mainDescription.slice(0, 112).trimEnd()}…`
-      : mainDescription;
+    mainDescription.length > 115 ? `${mainDescription.slice(0, 112).trimEnd()}…` : mainDescription;
 
   return {
     mainDescription,
@@ -129,6 +129,9 @@ function normalizeImages(dto) {
   const width = Number(imgObj.width) > 0 ? Number(imgObj.width) : 1080;
   const height = Number(imgObj.height) > 0 ? Number(imgObj.height) : 1080;
 
+  const extraGallery = Array.isArray(imgObj.gallery) ? imgObj.gallery.filter(Boolean) : [];
+  const gallery = extraGallery.length > 0 ? Array.from(new Set([lg, ...extraGallery])) : [lg];
+
   return {
     sm,
     md,
@@ -136,7 +139,7 @@ function normalizeImages(dto) {
     srcSet,
     width,
     height,
-    gallery: [lg]
+    gallery
   };
 }
 
@@ -153,9 +156,7 @@ function normalizePricing(dto) {
 
   const rawOffer = dto?.precioOferta;
   const parsedOffer =
-    rawOffer !== null && rawOffer !== undefined && String(rawOffer).trim() !== ''
-      ? Number(rawOffer)
-      : NaN;
+    rawOffer !== null && rawOffer !== undefined && String(rawOffer).trim() !== '' ? Number(rawOffer) : NaN;
   const hasOffer = Number.isFinite(parsedOffer) && parsedOffer > 0;
   const offerPrice = hasOffer ? parsedOffer : null;
 
@@ -168,22 +169,14 @@ function normalizePricing(dto) {
 
   const hasDiscount = hasOffer && unitPrice > 0 && offerPrice < unitPrice;
   const showStrikethrough = hasDiscount;
-  const discountPercent = hasDiscount
-    ? Math.round(((unitPrice - offerPrice) / unitPrice) * 100)
-    : 0;
-  const savingsAmount = hasDiscount
-    ? Number((unitPrice - offerPrice).toFixed(2))
-    : 0;
-  const formattedSavings = hasDiscount
-    ? `${activeCurrencySymbol} ${formatSavingsValue(savingsAmount)}`
-    : '';
+  const discountPercent = hasDiscount ? Math.round(((unitPrice - offerPrice) / unitPrice) * 100) : 0;
+  const savingsAmount = hasDiscount ? Number((unitPrice - offerPrice).toFixed(2)) : 0;
+  const formattedSavings = hasDiscount ? `${activeCurrencySymbol} ${formatSavingsValue(savingsAmount)}` : '';
 
-  const priceTier2 = dto?.precioDos != null && Number.isFinite(Number(dto.precioDos))
-    ? Number(dto.precioDos)
-    : null;
-  const priceTier3 = dto?.precioTres != null && Number.isFinite(Number(dto.precioTres))
-    ? Number(dto.precioTres)
-    : null;
+  const priceTier2 =
+    dto?.precioDos != null && Number.isFinite(Number(dto.precioDos)) ? Number(dto.precioDos) : null;
+  const priceTier3 =
+    dto?.precioTres != null && Number.isFinite(Number(dto.precioTres)) ? Number(dto.precioTres) : null;
 
   return {
     unitPrice,
@@ -215,12 +208,18 @@ function normalizePricing(dto) {
 export function mapProductDtoToDomain(dto, index = 0) {
   const id = collapseSpaces(dto?.id) || collapseSpaces(dto?.codigo) || `mjk-prod-${index}`;
   const sku = collapseSpaces(dto?.codigo);
+  const lookupKey = sku || id;
   const name = collapseSpaces(dto?.nombre) || 'Producto Majokacin';
+  const slug = slugifyProductName(name);
+  const url = buildProductPath(slug);
   const brand = collapseSpaces(dto?.marca) || 'Majokacin';
   const gender = normalizeGender(dto?.genero);
   const rawCategory = collapseSpaces(dto?.categoria) || 'GENERAL';
   const categorySlug = slugifyCategory(rawCategory);
   const categoryLabel = formatHumanLabel(rawCategory);
+  const rawSubcategory = collapseSpaces(dto?.subcategoria);
+  const subcategorySlug = rawSubcategory ? slugifyCategory(rawSubcategory) : '';
+  const subcategoryLabel = rawSubcategory ? formatHumanLabel(rawSubcategory) : '';
   const unit = collapseSpaces(dto?.unidad) || 'UND';
 
   const pricing = normalizePricing(dto);
@@ -230,13 +229,19 @@ export function mapProductDtoToDomain(dto, index = 0) {
   return Object.freeze({
     id,
     sku,
+    lookupKey,
     name,
+    slug,
+    url,
     brand,
     gender,
     unit,
     rawCategory,
     categorySlug,
     categoryLabel,
+    rawSubcategory,
+    subcategorySlug,
+    subcategoryLabel,
     price: pricing.activePrice,
     formattedPrice: pricing.formattedActivePrice,
     pricing: Object.freeze(pricing),
@@ -246,6 +251,14 @@ export function mapProductDtoToDomain(dto, index = 0) {
     idealFor: parsedDesc.idealFor,
     images: Object.freeze(images)
   });
+}
+
+export function mapSingleProductResponse(payload) {
+  const dto = payload?.data && !Array.isArray(payload.data) ? payload.data : payload;
+  if (!dto || typeof dto !== 'object' || (!dto.id && !dto.codigo && !dto.nombre)) {
+    return null;
+  }
+  return mapProductDtoToDomain(dto, 0);
 }
 
 export function mapCatalogResponse(payload) {

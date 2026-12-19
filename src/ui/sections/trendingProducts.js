@@ -2,7 +2,7 @@
  * Orquestador de la sección "Productos en Tendencia":
  * - Consume siempre los 6 primeros productos de Majokacin desde el servicio de catálogo
  * - Gestiona estados de carga (skeletons), vacío y error con reintento
- * - Conecta píldoras de categorías, carrusel con flechas, modal de detalle y bolsa de compras
+ * - Conecta píldoras de categorías, carrusel con flechas, enlaces SEO a PDP y bolsa de compras
  */
 
 import { fetchTrendingProducts } from '../../services/catalog/catalog.service.js';
@@ -11,7 +11,7 @@ import { createProductCardElement } from '../components/ProductCard.js';
 import { TrendingCarousel } from '../components/TrendingCarousel.js';
 import { createFeedbackBanner, renderTrendingSkeletons } from '../components/TrendingStateViews.js';
 
-export function initTrendingProductsSection({ onOpenProductModal, onAddToCart } = {}) {
+export function initTrendingProductsSection({ onAddToCart } = {}) {
   const carouselRoot = document.getElementById('trendingCarousel');
   const trackEl = document.getElementById('productsTrack');
   const prevBtn = document.getElementById('trendingPrevBtn');
@@ -87,7 +87,6 @@ export function initTrendingProductsSection({ onOpenProductModal, onAddToCart } 
     carousel.refresh({ resetScroll });
   }
 
-  // Eventos de las píldoras de categorías
   filterButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       if (isLoading) return;
@@ -96,38 +95,35 @@ export function initTrendingProductsSection({ onOpenProductModal, onAddToCart } 
     });
   });
 
-  // Delegación de eventos en la pista de tarjetas (clic para modal y botón añadir a bolsa)
+  // Delegación para botón añadir a bolsa (el clic en imagen/título/ver detalles navega vía <a href>)
   trackEl.addEventListener('click', event => {
-    const card = event.target.closest('.product-card[data-product-id]');
+    const addCartTrigger = event.target.closest('[data-action="add-cart"]');
+    if (!addCartTrigger) return;
+
+    const card = addCartTrigger.closest('.product-card[data-product-id]');
     if (!card) return;
 
     const product = catalogStore.getProductById(card.dataset.productId);
     if (!product) return;
 
-    const addCartTrigger = event.target.closest('[data-action="add-cart"]');
-    if (addCartTrigger) {
-      event.stopPropagation();
-      if (typeof onAddToCart === 'function') {
-        onAddToCart(
-          {
-            id: product.id,
-            sku: product.sku,
-            name: product.name,
-            price: product.price,
-            originalPrice: product.pricing?.showStrikethrough ? product.pricing.unitPrice : null,
-            hasOffer: Boolean(product.pricing?.hasOffer),
-            currencySymbol: product.pricing?.activeCurrencySymbol || 'S/',
-            image: product.images.sm || product.images.md,
-            category: product.brand || product.categoryLabel
-          },
-          1
-        );
-      }
-      return;
-    }
-
-    if (typeof onOpenProductModal === 'function') {
-      onOpenProductModal(product);
+    event.preventDefault();
+    event.stopPropagation();
+    if (typeof onAddToCart === 'function') {
+      onAddToCart(
+        {
+          id: product.id,
+          sku: product.sku,
+          name: product.name,
+          url: product.url,
+          price: product.price,
+          originalPrice: product.pricing?.showStrikethrough ? product.pricing.unitPrice : null,
+          hasOffer: Boolean(product.pricing?.hasOffer),
+          currencySymbol: product.pricing?.activeCurrencySymbol || 'S/',
+          image: product.images.sm || product.images.md,
+          category: product.brand || product.categoryLabel
+        },
+        1
+      );
     }
   });
 
@@ -170,7 +166,7 @@ export function initTrendingProductsSection({ onOpenProductModal, onAddToCart } 
       const total = result.items.length;
 
       result.items.forEach((product, idx) => {
-        const cardEl = createProductCardElement(product, { index: idx, total });
+        const cardEl = createProductCardElement(product, { index: idx, total, variant: 'trending' });
         fragment.appendChild(cardEl);
       });
 

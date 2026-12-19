@@ -1,15 +1,29 @@
 /**
- * Cliente HTTP ligero basado en fetch con manejo tipado de errores y timeout.
+ * Cliente HTTP ligero basado en fetch con manejo tipado de errores (401, 403, 404, 429),
+ * soporte de timeout, HEAD y validación ETag.
  */
 
 export class ApiError extends Error {
-  constructor(message, { status = 0, code = 'UNKNOWN_ERROR', isTimeout = false, isNetworkError = false, details = null } = {}) {
+  constructor(
+    message,
+    {
+      status = 0,
+      code = 'UNKNOWN_ERROR',
+      isTimeout = false,
+      isNetworkError = false,
+      isNotFound = false,
+      isRateLimited = false,
+      details = null
+    } = {}
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.isTimeout = isTimeout;
     this.isNetworkError = isNetworkError;
+    this.isNotFound = isNotFound;
+    this.isRateLimited = isRateLimited;
     this.details = details;
   }
 }
@@ -27,6 +41,17 @@ function buildUrl(baseUrl, path, params = {}) {
 
   const queryString = searchParams.toString();
   return queryString ? `${fullBase}?${queryString}` : fullBase;
+}
+
+function resolveStatusMessage(status, payload) {
+  if (payload?.error || payload?.message) {
+    return payload.error || payload.message;
+  }
+  if (status === 401) return 'No autorizado para consultar el catálogo.';
+  if (status === 403) return 'Origen no autorizado para consultar el catálogo.';
+  if (status === 404) return 'El producto solicitado no existe o no está disponible.';
+  if (status === 429) return 'Demasiadas consultas en este momento. Intenta nuevamente en unos segundos.';
+  return `Error al consultar el catálogo (HTTP ${status}).`;
 }
 
 export async function httpGet(urlOrPath, { baseUrl = '', params = {}, headers = {}, timeoutMs = 8500, signal } = {}) {
@@ -73,14 +98,13 @@ export async function httpGet(urlOrPath, { baseUrl = '', params = {}, headers = 
     }
 
     if (!response.ok || (payload && payload.success === false)) {
-      throw new ApiError(
-        payload?.error || payload?.message || `Error al consultar el catálogo (HTTP ${response.status}).`,
-        {
-          status: response.status,
-          code: payload?.code || `HTTP_${response.status}`,
-          details: payload
-        }
-      );
+      throw new ApiError(resolveStatusMessage(response.status, payload), {
+        status: response.status,
+        code: payload?.code || `HTTP_${response.status}`,
+        isNotFound: response.status === 404,
+        isRateLimited: response.status === 429,
+        details: payload
+      });
     }
 
     return payload;
@@ -104,6 +128,36 @@ export async function httpGet(urlOrPath, { baseUrl = '', params = {}, headers = 
       isNetworkError: true,
       details: err
     });
+  } finally {
+    clearTimeout(timerId);
+    if (signal) {
+      signal.removeEventListener('abort', abortFromExternal);
+    }
+  }
+}
+
+export async function httpHead(urlOrPath, { baseUrl = '', headers = {}, timeoutMs = 5000, signal } = {}) {
+  const controller = new AbortController();
+  const timerId = setTimeout(() => controller.abort(), timeoutMs);
+  const abortFromExternal = () => controller.abort();
+
+  if (signal) {
+    if (signal.aborted) {
+      clearTimeout(timerId);
+      return false;
+    }
+    signal.addEventListener('abort', abortFromExternal, { once: true });
+  }
+
+  try {
+    const response = await fetch(buildUrl(baseUrl, urlOrPath), {
+      method: 'HEAD',
+      headers,
+      signal: controller.signal
+    });
+    return response.ok;
+  } catch {
+    return false;
   } finally {
     clearTimeout(timerId);
     if (signal) {

@@ -1,0 +1,40 @@
+<!-- BARRA DE NAVEGACIÓN FLOTANTE ELEGANTE CON GLASSMORPHISM -->
+<header class="floating-nav" id="floatingNav" aria-label="Navegación fija">
+  <div class="floating-nav-inner">
+    <a href="/#hero" class="floating-brand" data-nav-target="hero" aria-label="Majokacin Multi Store, inicio">
+      <img src="/src/image/logo-majokacin-cabecera.png" alt="Majokacin Multi Store" class="floating-logo-img" width="830" height="474" />
+    </a>
+
+    <nav class="floating-links" aria-label="Enlaces rápidos de navegación">
+      <a href="/#hero" class="floating-link" data-nav-target="hero"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="#icon-home"/></svg><span>Inicio</span></a>
+      <a href="/#productos" class="floating-link" data-nav-target="productos"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="#icon-tag"/></svg><span>Tendencias</span></a>
+      <a href="/#catalogos" class="floating-link" data-nav-target="catalogos"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="#icon-layers"/></svg><span>Catálogos</span></a>
+      <a href="/#novedades" class="floating-link" data-nav-target="novedades"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="#icon-sparkles"/></svg><span>Novedades</span></a>
+      <a href="/#contacto" class="floating-link" data-nav-target="contacto"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="#icon-mail"/></svg><span>Contacto</span></a>
+    </nav>
+
+    <div class="floating-actions">
+      <a href="/#productos" class="floating-cart-btn" id="floatingCartBtn" aria-label="Ver bolsa de compras">
+        <svg class="site-icon" aria-hidden="true" focusable="false"><use href="#icon-bag"/></svg>
+        <span class="cart-label">Bolsa</span>
+        <span class="cart-badge" id="floatingCartBadge">0</span>
+      </a>
+
+      <button type="button" class="floating-menu-toggle" id="floatingMenuToggle" aria-label="Menú de secciones" aria-controls="floatingDrawer" aria-expanded="false">
+        <span class="menu-bar"></span>
+        <span class="menu-bar"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menú desplegable móvil -->
+  <div class="floating-drawer" id="floatingDrawer">
+    <nav class="drawer-menu" aria-label="Menú móvil">
+      <a href="/#hero" class="drawer-link" data-nav-target="hero"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="#icon-home"/></svg><span>Inicio</span></a>
+      <a href="/#productos" class="drawer-link" data-nav-target="productos"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="#icon-tag"/></svg><span>Tendencias</span></a>
+      <a href="/#catalogos" class="drawer-link" data-nav-target="catalogos"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="#icon-layers"/></svg><span>Catálogos</span></a>
+      <a href="/#novedades" class="drawer-link" data-nav-target="novedades"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="#icon-sparkles"/></svg><span>Novedades</span></a>
+      <a href="/#contacto" class="drawer-link" data-nav-target="contacto"><svg class="site-icon" aria-hidden="true" focusable="false"><use href="#icon-mail"/></svg><span>Contacto</span></a>
+    </nav>
+  </div>
+</header>

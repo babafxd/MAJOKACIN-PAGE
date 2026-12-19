@@ -771,6 +771,14 @@ body.mimo-off .hero-content {
   overflow: hidden;
 }
 
+.product-visual-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+
 .product-img {
   width: 100%;
   height: 100%;
@@ -796,6 +804,7 @@ body.mimo-off .hero-content {
   font-family: var(--font-body);
   font-size: 11.5px;
   font-weight: 700;
+  text-decoration: none;
   box-shadow: 0 6px 16px rgba(80, 22, 47, 0.2);
   opacity: 0;
   pointer-events: none;
@@ -967,6 +976,16 @@ body.mimo-off .hero-content {
 
 .product-card:hover .product-name {
   color: #cf3870;
+}
+
+.product-name-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-name-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .product-benefits {

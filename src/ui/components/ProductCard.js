@@ -1,27 +1,26 @@
 /**
- * Componente de tarjeta de producto para la fila de "Productos en Tendencia".
- * Construye nodos DOM seguros (sin interpolación HTML sin escapar), destaca ofertas
- * con precio regular tachado, chip de ahorro real, género y aprovecha srcset WebP.
+ * Componente de tarjeta de producto reutilizable (Portada y Relacionados).
+ * Usa enlaces semánticos reales (<a href="/producto/{slug}">) para SEO y navegación directa.
  */
+
+import { buildProductPath } from '../../seo/slug.js';
 
 const CARD_IMAGE_SIZES =
   '(max-width: 639px) 46vw, (max-width: 1023px) 31vw, (max-width: 1279px) 23vw, 16vw';
 
 const FALLBACK_IMAGE = '/src/image/logo-majokacin-cabecera.png';
 
-function createFormattedPriceNode(pricing, { isOffer = false } = {}) {
+export function createFormattedPriceNode(pricing, { isOffer = false, baseClass = 'product-price' } = {}) {
   const symbol = pricing?.activeCurrencySymbol || 'S/';
   const parts = pricing?.activePriceParts || { integer: '0', decimals: '00' };
   const formattedFull = pricing?.formattedActivePrice || `${symbol} ${parts.integer}.${parts.decimals}`;
 
   const priceEl = document.createElement('span');
-  priceEl.className = isOffer ? 'product-price product-price--offer' : 'product-price';
+  priceEl.className = isOffer ? `${baseClass} ${baseClass}--offer` : baseClass;
 
   const srText = document.createElement('span');
   srText.className = 'sr-only';
-  srText.textContent = isOffer
-    ? `Precio de oferta: ${formattedFull}`
-    : `Precio: ${formattedFull}`;
+  srText.textContent = isOffer ? `Precio de oferta: ${formattedFull}` : `Precio: ${formattedFull}`;
   priceEl.appendChild(srText);
 
   const visualWrap = document.createElement('span');
@@ -46,27 +45,32 @@ function createFormattedPriceNode(pricing, { isOffer = false } = {}) {
   return priceEl;
 }
 
-export function createProductCardElement(product, { index = 0, total = 6 } = {}) {
+export function createProductCardElement(product, { index = 0, total = 6, variant = 'trending' } = {}) {
   const pricing = product.pricing || {};
   const hasOffer = Boolean(pricing.hasOffer);
   const hasDiscount = Boolean(pricing.hasDiscount);
   const showStrikethrough = Boolean(pricing.showStrikethrough);
   const gender = product.gender || null;
+  const productUrl = product.url || buildProductPath(product.slug || product.name);
 
   const article = document.createElement('article');
-  article.className = `product-card product-card--trending product-card--enter${hasOffer ? ' product-card--offer' : ''}`;
+  const variantClass = variant === 'trending' ? 'product-card--trending ' : '';
+  article.className = `product-card ${variantClass}product-card--enter${hasOffer ? ' product-card--offer' : ''}`;
   article.style.setProperty('--enter-delay', `${index * 60}ms`);
-  article.setAttribute('role', 'group');
-  article.setAttribute('aria-roledescription', 'slide');
-  article.setAttribute('aria-label', `${index + 1} de ${total}: ${product.name}`);
+  if (variant === 'trending') {
+    article.setAttribute('role', 'group');
+    article.setAttribute('aria-roledescription', 'slide');
+    article.setAttribute('aria-label', `${index + 1} de ${total}: ${product.name}`);
+  }
   article.dataset.productId = product.id;
+  article.dataset.productSlug = product.slug || '';
   article.dataset.category = product.categorySlug;
   article.dataset.hasOffer = String(hasOffer);
   if (gender?.slug) {
     article.dataset.gender = gender.slug;
   }
 
-  // Bloque visual (imagen cuadrada + badge de oferta o marca + vista rápida)
+  // Bloque visual (imagen cuadrada + badge de oferta o marca + enlace a detalle)
   const visual = document.createElement('div');
   visual.className = 'product-visual';
 
@@ -82,12 +86,16 @@ export function createProductCardElement(product, { index = 0, total = 6 } = {})
     visual.appendChild(badge);
   }
 
-  // Loader visible mientras la imagen se descarga (lazy load nativo)
   visual.classList.add('is-loading');
   const loader = document.createElement('span');
   loader.className = 'product-img-loader';
   loader.setAttribute('aria-hidden', 'true');
   visual.appendChild(loader);
+
+  const imgLink = document.createElement('a');
+  imgLink.href = productUrl;
+  imgLink.className = 'product-visual-link';
+  imgLink.setAttribute('aria-label', `Ver detalle de ${product.name}`);
 
   const img = document.createElement('img');
   img.className = 'product-img';
@@ -118,22 +126,21 @@ export function createProductCardElement(product, { index = 0, total = 6 } = {})
     img.srcset = product.images.srcSet;
   }
   img.src = product.images.md;
-  visual.appendChild(img);
+  imgLink.appendChild(img);
+  visual.appendChild(imgLink);
 
-  // Imagen ya en caché: no mostrar el loader
   if (img.complete && img.naturalWidth > 0) {
     markLoaded();
   }
 
-  const quickViewBtn = document.createElement('button');
-  quickViewBtn.type = 'button';
-  quickViewBtn.className = 'btn-quick-view';
-  quickViewBtn.dataset.action = 'quick-view';
-  quickViewBtn.setAttribute('aria-label', `Ver detalles de ${product.name}`);
-  const quickViewSpan = document.createElement('span');
-  quickViewSpan.textContent = '🔍 Ver detalles';
-  quickViewBtn.appendChild(quickViewSpan);
-  visual.appendChild(quickViewBtn);
+  const detailLinkBtn = document.createElement('a');
+  detailLinkBtn.href = productUrl;
+  detailLinkBtn.className = 'btn-quick-view';
+  detailLinkBtn.setAttribute('aria-label', `Ver detalles de ${product.name}`);
+  const detailSpan = document.createElement('span');
+  detailSpan.textContent = '🔍 Ver detalles';
+  detailLinkBtn.appendChild(detailSpan);
+  visual.appendChild(detailLinkBtn);
 
   // Contenido textual y pie de compra
   const content = document.createElement('div');
@@ -166,7 +173,12 @@ export function createProductCardElement(product, { index = 0, total = 6 } = {})
   const titleEl = document.createElement('h3');
   titleEl.className = 'product-name';
   titleEl.title = product.name;
-  titleEl.textContent = product.name;
+
+  const titleLink = document.createElement('a');
+  titleLink.href = productUrl;
+  titleLink.className = 'product-name-link';
+  titleLink.textContent = product.name;
+  titleEl.appendChild(titleLink);
   content.appendChild(titleEl);
 
   if (product.shortSummary) {

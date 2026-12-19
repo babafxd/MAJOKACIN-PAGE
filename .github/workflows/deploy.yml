@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: '0 */8 * * *'
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:
@@ -22,14 +25,13 @@ jobs:
       - name: 3. Instalar dependencias
         run: npm ci
 
-      - name: 4. Compilar proyecto Vite
+      - name: 4. Compilar proyecto Vite + SSG SEO
         run: npm run build
         env:
           VITE_MIMO_ENABLED: 'false'
-          VITE_CATALOG_API_URL: https://erpdubu.tech
-          VITE_CATALOG_COMPANY: MAJOKACIN
-          VITE_CATALOG_ORIGIN: https://majokacin.com
-          VITE_CATALOG_TOKEN: ${{ secrets.VITE_CATALOG_TOKEN }}
+          CATALOG_API_URL: https://erpdubu.tech
+          CATALOG_ORIGIN: https://majokacin.com
+          CATALOG_API_KEY: ${{ secrets.CATALOG_API_KEY }}
 
       - name: 5. Desplegar carpeta dist al VPS vía SSH
         uses: easingthemes/ssh-deploy@v5.0.3
