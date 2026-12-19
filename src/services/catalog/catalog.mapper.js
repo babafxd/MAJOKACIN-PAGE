@@ -5,7 +5,7 @@
 
 import { buildProductPath, slugifyProductName } from '../../seo/slug.js';
 
-const FALLBACK_PRODUCT_IMAGE = '/src/image/logo-majokacin-cabecera.png';
+const FALLBACK_PRODUCT_IMAGE = '/logo-majokacin-cabecera.png';
 
 function collapseSpaces(value) {
   return String(value || '').replace(/\s+/g, ' ').trim();

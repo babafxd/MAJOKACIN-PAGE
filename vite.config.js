@@ -23,15 +23,20 @@ function htmlPartialsPlugin() {
       return resolvePartials(content, nextSeen);
     });
 
+  const normalizedPartialsDir = path.normalize(partialsDir).toLowerCase();
+
   return {
     name: 'majokacin-html-partials',
-    transformIndexHtml(html) {
-      return resolvePartials(html);
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        return resolvePartials(html);
+      }
     },
     configureServer(server) {
       server.watcher.add(partialsDir);
       server.watcher.on('change', file => {
-        if (file.startsWith(partialsDir)) {
+        if (path.normalize(file).toLowerCase().startsWith(normalizedPartialsDir)) {
           server.ws.send({ type: 'full-reload' });
         }
       });

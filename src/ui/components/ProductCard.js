@@ -8,7 +8,7 @@ import { buildProductPath } from '../../seo/slug.js';
 const CARD_IMAGE_SIZES =
   '(max-width: 639px) 46vw, (max-width: 1023px) 31vw, (max-width: 1279px) 23vw, 16vw';
 
-const FALLBACK_IMAGE = '/src/image/logo-majokacin-cabecera.png';
+const FALLBACK_IMAGE = '/logo-majokacin-cabecera.png';
 
 export function createFormattedPriceNode(pricing, { isOffer = false, baseClass = 'product-price' } = {}) {
   const symbol = pricing?.activeCurrencySymbol || 'S/';

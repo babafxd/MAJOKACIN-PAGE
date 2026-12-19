@@ -17,7 +17,7 @@ import { initSiteFooter } from '../layout/SiteFooter.js';
 import { initSiteHeader } from '../layout/SiteHeader.js';
 import { showToast } from '../layout/Toast.js';
 
-const FALLBACK_IMAGE = '/src/image/logo-majokacin-cabecera.png';
+const FALLBACK_IMAGE = '/logo-majokacin-cabecera.png';
 
 function readInitialSsgProduct() {
   const dataEl = document.getElementById('initial-product-data');

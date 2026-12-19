@@ -83,7 +83,11 @@ export function initCartController({ onContinueShopping } = {}) {
           ? `<del class="cart-item-original-price">${symbol} ${Number(item.originalPrice).toFixed(2)}</del>`
           : '';
         const safeName = escapeHtml(item.name);
-        const safeImg = escapeHtml(item.image || '/src/image/logo-majokacin-cabecera.png');
+        const rawImg =
+          !item.image || item.image === '/src/image/logo-majokacin-cabecera.png'
+            ? '/logo-majokacin-cabecera.png'
+            : item.image;
+        const safeImg = escapeHtml(rawImg);
 
         const itemEl = document.createElement('div');
         itemEl.className = 'cart-item';
