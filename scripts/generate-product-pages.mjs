@@ -50,7 +50,7 @@ function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-async function fetchAllCatalogProducts({ apiUrl, apiKey, origin }) {
+async function fetchAllCatalogProducts({ apiUrl, apiKey }) {
   const allItems = [];
   let offset = 0;
   const limit = 100;
@@ -62,8 +62,7 @@ async function fetchAllCatalogProducts({ apiUrl, apiKey, origin }) {
       method: 'GET',
       headers: {
         Accept: 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-        Origin: origin
+        Authorization: `Bearer ${apiKey}`
       }
     });
 
@@ -193,7 +192,6 @@ async function main() {
 
   const templateHtml = fs.readFileSync(templatePath, 'utf8');
   const apiUrl = (process.env.CATALOG_API_URL || 'https://erpdubu.tech').trim();
-  const origin = (process.env.CATALOG_ORIGIN || SITE_CONFIG.siteUrl).trim();
   const apiKey = (process.env.CATALOG_API_KEY || '').trim();
 
   let products = [];
@@ -202,7 +200,7 @@ async function main() {
     console.warn('[SSG] CATALOG_API_KEY no configurada. Se mantiene el fallback dinámico CSR.');
   } else {
     try {
-      const rawProducts = await fetchAllCatalogProducts({ apiUrl, apiKey, origin });
+      const rawProducts = await fetchAllCatalogProducts({ apiUrl, apiKey });
       products = ensureUniqueSlugs(rawProducts);
       console.log(`[SSG] Productos obtenidos del ERP: ${products.length}`);
     } catch (err) {

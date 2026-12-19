@@ -84,12 +84,9 @@ function productRouteFallbackPlugin() {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const catalogTarget = env.CATALOG_API_URL || env.VITE_CATALOG_API_URL || 'https://erpdubu.tech';
-  const catalogOrigin = env.CATALOG_ORIGIN || env.VITE_CATALOG_ORIGIN || 'https://majokacin.com';
   const catalogApiKey = (env.CATALOG_API_KEY || '').trim();
 
-  const proxyHeaders = {
-    Origin: catalogOrigin
-  };
+  const proxyHeaders = {};
   if (catalogApiKey) {
     proxyHeaders.Authorization = `Bearer ${catalogApiKey}`;
   }
@@ -99,7 +96,12 @@ export default defineConfig(({ mode }) => {
       target: catalogTarget,
       changeOrigin: true,
       secure: true,
-      headers: proxyHeaders
+      headers: proxyHeaders,
+      configure: proxy => {
+        proxy.on('proxyReq', proxyReq => {
+          proxyReq.removeHeader('origin');
+        });
+      }
     }
   };
 
